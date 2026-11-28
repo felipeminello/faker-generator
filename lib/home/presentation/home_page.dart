@@ -178,24 +178,29 @@ class _HomePageState extends State<HomePage> {
         children: [
           SizedBox(
             width: 232,
-            // Same color as the page and no elevation: the panel reads as
-            // part of the window, set apart only by the divider.
-            child: NavigationDrawer(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: _select,
-              backgroundColor: theme.colorScheme.surface,
-              elevation: 0,
-              children: [
-                for (final section in _sections) ...[
-                  _SectionTitle(section.title),
-                  for (final tool in section.tools)
-                    NavigationDrawerDestination(
-                      icon: Icon(tool.icon),
-                      selectedIcon: Icon(tool.selectedIcon),
-                      label: Text(tool.label),
-                    ),
+            // 48-pixel rows instead of the default 56, so every tool and
+            // section title fits a 1280×720 window without scrolling.
+            child: NavigationDrawerTheme(
+              data: NavigationDrawerTheme.of(context).copyWith(tileHeight: 48),
+              // Same color as the page and no elevation: the panel reads as
+              // part of the window, set apart only by the divider.
+              child: NavigationDrawer(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: _select,
+                backgroundColor: theme.colorScheme.surface,
+                elevation: 0,
+                children: [
+                  for (final section in _sections) ...[
+                    _SectionTitle(section.title),
+                    for (final tool in section.tools)
+                      NavigationDrawerDestination(
+                        icon: Icon(tool.icon),
+                        selectedIcon: Icon(tool.selectedIcon),
+                        label: Text(tool.label),
+                      ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const VerticalDivider(width: 1),

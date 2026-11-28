@@ -5,6 +5,7 @@ import '../../shared/presentation/copy_to_clipboard.dart';
 import '../../shared/presentation/feature_header.dart';
 import '../../shared/presentation/monospace.dart';
 import '../../shared/presentation/responsive.dart';
+import '../../shared/presentation/two_pane_layout.dart';
 import '../data/timestamp_model.dart';
 
 /// Presentation widget for the timestamp converter.
@@ -56,74 +57,82 @@ class TimestampView extends StatelessWidget {
     final timestamp = this.timestamp;
     final now = this.now;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: Padding(
-          padding: pagePadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only the actions are pinned; the formats make the page taller
-              // than any window.
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const FeatureHeader(
-                        icon: Icons.timer,
-                        title: 'Timestamp',
-                        description:
-                            'Timestamp Unix em data, em vários formatos, e '
-                            'data em timestamp. Cole ou digite: o formato é '
-                            'reconhecido sozinho.',
-                      ),
-                      const SizedBox(height: 20),
-                      if (now != null) ...[
-                        _Clock(now: now),
-                        const SizedBox(height: 16),
-                      ],
-                      _Input(
-                        text: input,
-                        helper: timestamp?.interpretation,
-                        error: error?.message,
-                        onChanged: onInputChanged,
-                        onPickDate: () => _pickDate(context),
-                      ),
-                      if (timestamp?.readIn != null) ...[
-                        const SizedBox(height: 12),
-                        _ZoneChoice(zone: zone, onChanged: onZoneChanged),
-                      ],
-                      const SizedBox(height: 16),
-                      if (timestamp == null)
-                        _Examples(onPicked: onInputChanged)
-                      else ...[
-                        _FormatGroup(
-                          title: 'Timestamp Unix',
-                          formats: timestamp.unix,
-                        ),
-                        const SizedBox(height: 16),
-                        _FormatGroup(
-                          title: 'Data e hora',
-                          formats: timestamp.dates,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              _Actions(
-                hasInput: input.trim().isNotEmpty,
-                onNow: onNow,
-                onPaste: _paste,
-                onClear: onClear,
-              ),
-            ],
-          ),
-        ),
+    final controls = <Widget>[
+      const FeatureHeader(
+        icon: Icons.timer,
+        title: 'Timestamp',
+        description:
+            'Timestamp Unix em data, em vários formatos, e data em timestamp. '
+            'Cole ou digite: o formato é reconhecido sozinho.',
       ),
+      const SizedBox(height: 20),
+      if (now != null) ...[_Clock(now: now), const SizedBox(height: 16)],
+      _Input(
+        text: input,
+        helper: timestamp?.interpretation,
+        error: error?.message,
+        onChanged: onInputChanged,
+        onPickDate: () => _pickDate(context),
+      ),
+      if (timestamp?.readIn != null) ...[
+        const SizedBox(height: 12),
+        _ZoneChoice(zone: zone, onChanged: onZoneChanged),
+      ],
+    ];
+    final actions = _Actions(
+      hasInput: input.trim().isNotEmpty,
+      onNow: onNow,
+      onPaste: _paste,
+      onClear: onClear,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (useTwoPanes(constraints)) {
+          return TwoPaneLayout(
+            controls: controls,
+            actions: actions,
+            result: SingleChildScrollView(
+              child: timestamp == null
+                  ? _Examples(onPicked: onInputChanged)
+                  : _Formats(timestamp: timestamp),
+            ),
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Padding(
+              padding: pagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only the actions are pinned; the formats make the page
+                  // taller than any window.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...controls,
+                          const SizedBox(height: 16),
+                          if (timestamp == null)
+                            _Examples(onPicked: onInputChanged)
+                          else
+                            _Formats(timestamp: timestamp),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  actions,
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -379,6 +388,42 @@ class _Examples extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The Unix timestamps and the dates: one card under the other, or side by
+/// side where there is room for both (the result pane of a wide window).
+class _Formats extends StatelessWidget {
+  const _Formats({required this.timestamp});
+
+  final TimestampModel timestamp;
+
+  /// Narrower than this, each card's values would wrap line after line.
+  static const _sideBySideWidth = 760.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final unix = _FormatGroup(title: 'Timestamp Unix', formats: timestamp.unix);
+    final dates = _FormatGroup(title: 'Data e hora', formats: timestamp.dates);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= _sideBySideWidth) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 2, child: unix),
+              const SizedBox(width: 16),
+              Expanded(flex: 3, child: dates),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [unix, const SizedBox(height: 16), dates],
+        );
+      },
     );
   }
 }

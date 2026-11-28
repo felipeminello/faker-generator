@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../shared/presentation/generator_actions.dart';
 import '../../shared/presentation/responsive.dart';
+import '../../shared/presentation/two_pane_layout.dart';
 import '../data/qr_code_level.dart';
 import '../data/qr_code_model.dart';
 import 'qr_code_painter.dart';
@@ -50,75 +53,88 @@ class QrCodeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Padding(
-          padding: pagePadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only the actions are pinned: the code plus the options are
-              // taller than a phone, so the rest scrolls.
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
+    final header = Row(
+      children: [
+        Icon(Icons.qr_code_2, size: 32, color: theme.colorScheme.primary),
+        const SizedBox(width: 12),
+        Expanded(child: Text('QR Code', style: theme.textTheme.headlineSmall)),
+      ],
+    );
+    final description = Text(
+      'Escreva um texto ou link e o QR Code aparece na hora. "Gerar" cria um '
+      'conteúdo de exemplo e "Download" salva a imagem em PNG (512×512).',
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    final options = _Options(
+      text: text,
+      level: level,
+      onTextChanged: onTextChanged,
+      onLevelChanged: onLevelChanged,
+    );
+    final actions = GeneratorActions(
+      value: text.isEmpty ? null : text,
+      onGenerate: onGenerate,
+      onClear: onClear,
+      regenerateLabel: 'Gerar outro',
+      secondaryAction: GeneratorSecondaryAction(
+        label: 'Download',
+        icon: Icons.download,
+        onPressed: onDownload,
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (useTwoPanes(constraints)) {
+          return TwoPaneLayout(
+            controls: [
+              header,
+              const SizedBox(height: 8),
+              description,
+              const SizedBox(height: 20),
+              options,
+            ],
+            actions: actions,
+            result: _Preview(qrCode: qrCode, error: error, fill: true),
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: pagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only the actions are pinned: the code plus the options
+                  // are taller than a phone, so the rest scrolls.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Icon(
-                            Icons.qr_code_2,
-                            size: 32,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              'QR Code',
-                              style: theme.textTheme.headlineSmall,
-                            ),
-                          ),
+                          header,
+                          const SizedBox(height: 8),
+                          description,
+                          const SizedBox(height: 20),
+                          options,
+                          const SizedBox(height: 20),
+                          _Preview(qrCode: qrCode, error: error),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Escreva um texto ou link e o QR Code aparece na '
-                        'hora. "Gerar" cria um conteúdo de exemplo e "Download" salva '
-                        'a imagem em PNG (512×512).',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _Options(
-                        text: text,
-                        level: level,
-                        onTextChanged: onTextChanged,
-                        onLevelChanged: onLevelChanged,
-                      ),
-                      const SizedBox(height: 20),
-                      _Preview(qrCode: qrCode, error: error),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  actions,
+                ],
               ),
-              const SizedBox(height: 16),
-              GeneratorActions(
-                value: text.isEmpty ? null : text,
-                onGenerate: onGenerate,
-                onClear: onClear,
-                regenerateLabel: 'Gerar outro',
-                secondaryAction: GeneratorSecondaryAction(
-                  label: 'Download',
-                  icon: Icons.download,
-                  onPressed: onDownload,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -240,10 +256,24 @@ class _TextInputState extends State<_TextInput> {
 
 /// The code (or the empty state, or why the text does not fit) and its size.
 class _Preview extends StatelessWidget {
-  const _Preview({required this.qrCode, required this.error});
+  const _Preview({
+    required this.qrCode,
+    required this.error,
+    this.fill = false,
+  });
 
   final QrCodeModel? qrCode;
   final QrCodeTooLongException? error;
+
+  /// Whether the code grows to the largest square the given space holds
+  /// (the result pane of a wide window), instead of at most 320 pixels.
+  final bool fill;
+
+  /// Room left under the code for its version and size.
+  static const _captionHeight = 40.0;
+
+  /// Past this a code only gets blurrier on screen, not easier to scan.
+  static const _maxFilledSide = 560.0;
 
   @override
   Widget build(BuildContext context) {
@@ -289,10 +319,11 @@ class _Preview extends StatelessWidget {
       );
     }
 
-    return Column(
+    Widget preview(double maxSide) => Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
+          constraints: BoxConstraints(maxWidth: maxSide),
           child: AspectRatio(
             aspectRatio: 1,
             child: Container(
@@ -319,6 +350,22 @@ class _Preview extends StatelessWidget {
           ),
         ],
       ],
+    );
+
+    if (!fill) return preview(320);
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Center(
+        child: preview(
+          max(
+            0,
+            min(
+              min(constraints.maxWidth, constraints.maxHeight - _captionHeight),
+              _maxFilledSide,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

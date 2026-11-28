@@ -12,7 +12,8 @@ import 'responsive.dart';
 ///
 /// On wide windows the three actions sit side by side; on phones they stack,
 /// so the generate button keeps its full width instead of being squeezed
-/// until its label wraps one letter per line.
+/// until its label wraps one letter per line. They also stack in the narrow
+/// start pane of a `TwoPaneLayout` when there are four of them (CPF, CNPJ).
 class GeneratorActions extends StatelessWidget {
   const GeneratorActions({
     super.key,
@@ -79,27 +80,43 @@ class GeneratorActions extends StatelessWidget {
       icon: const Icon(Icons.close),
     );
 
-    if (isCompact(context)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(height: 48, child: generate),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: SizedBox(height: 48, child: copy)),
-              if (extraAction case final extra?) ...[
-                const SizedBox(width: 12),
-                Expanded(child: SizedBox(height: 48, child: extra)),
-              ],
-              const SizedBox(width: 12),
-              clear,
-            ],
-          ),
-        ],
-      );
-    }
+    return LayoutBuilder(
+      builder: (context, constraints) => _stacks(context, constraints)
+          ? _stacked(generate, copy, clear)
+          : _inRow(generate, copy, clear),
+    );
+  }
 
+  /// Width a row needs with [extraAction] in it: "Gerar novos", "Copiar",
+  /// "Exportar" and the clear button.
+  static const double _rowWithExtraWidth = 520;
+
+  bool _stacks(BuildContext context, BoxConstraints constraints) =>
+      isCompact(context) ||
+      (extraAction != null && constraints.maxWidth < _rowWithExtraWidth);
+
+  Widget _stacked(Widget generate, Widget copy, Widget clear) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: 48, child: generate),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(child: SizedBox(height: 48, child: copy)),
+            if (extraAction case final extra?) ...[
+              const SizedBox(width: 12),
+              Expanded(child: SizedBox(height: 48, child: extra)),
+            ],
+            const SizedBox(width: 12),
+            clear,
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _inRow(Widget generate, Widget copy, Widget clear) {
     return Row(
       children: [
         Expanded(child: generate),

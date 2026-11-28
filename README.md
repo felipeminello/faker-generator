@@ -176,10 +176,31 @@ window sizes):
 
 | | Expanded (≥ 840: desktop, large tablet) | Medium (600–840) | Compact (< 600: phone) |
 | --- | --- | --- | --- |
-| Navigation | side panel listing every tool under its section title (`NavigationDrawer`) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
-| Page padding | 32 | 32 | 16 |
+| Navigation | side panel listing every tool under its section title (`NavigationDrawer`, 48-pixel rows so all of them fit a 1280×720 window) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
+| Page padding | 32 (24 in two panes) | 32 | 16 |
 | Actions | the buttons share one row | the buttons share one row | **Gerar** (or **Colar**) takes a full-width row of its own, with the other buttons below it |
 | Generated value | `headlineSmall` | `headlineSmall` | `titleMedium`, scaled down to fit a 36-character UUID |
+
+On landscape windows (16:9 monitors and laptops) every tool is laid out in
+**two panes** (`lib/shared/presentation/two_pane_layout.dart`) once the page —
+the area beside the navigation — is at least 880 pixels wide and 400 tall:
+the header, the options and the actions on the left (360–480 pixels wide,
+the actions pinned at its foot), and the result on the right, filling the
+window's height. The whole is centered and at most 1440 pixels wide.
+
+| Tool | Left pane | Right pane |
+| --- | --- | --- |
+| CPF, CNPJ | notice + options | the list, as tall as the window |
+| Validar | the text field, filling the pane | count of valid/invalid + one verdict per line |
+| UUID v4, Senha | header (+ options) | the value, centered in a full-height card |
+| Cron | description + expression editor | next runs + the reference of the field being edited |
+| Timestamp | clock + input + time zone | the formats (Unix and dates side by side from 760 pixels) or the examples |
+| Lorem | options | the text, scrolling inside its card, with the counts under it |
+| QR Code, Imagem | text or size options | the preview, as large as the pane allows (QR Code up to 560 pixels, image up to 720) |
+
+Four buttons (CPF and CNPJ: Gerar, Copiar, Exportar, Limpar) do not fit one
+row of the narrow left pane, so `GeneratorActions` stacks them there as on a
+phone.
 
 ## Architecture
 
@@ -212,6 +233,7 @@ lib/
 │       ├── feature_header.dart    # Icon, title and description atop a page
 │       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ pages (guideline 5)
 │       ├── responsive.dart        # Compact/expanded breakpoints + page padding helpers
+│       ├── two_pane_layout.dart   # Landscape layout: options + actions left, result right (page ≥ 880 px)
 │       ├── monospace.dart         # Monospace text style (passwords, cron, documents)
 │       └── copy_to_clipboard.dart # Clipboard copy + confirmation snack bar
 ├── uuid/

@@ -5,6 +5,7 @@ import '../../shared/presentation/copy_to_clipboard.dart';
 import '../../shared/presentation/feature_header.dart';
 import '../../shared/presentation/monospace.dart';
 import '../../shared/presentation/responsive.dart';
+import '../../shared/presentation/two_pane_layout.dart';
 import '../../shared/presentation/value_list_card.dart';
 import '../data/document_validation.dart';
 
@@ -39,71 +40,117 @@ class ValidatorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: Padding(
-          padding: pagePadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only the actions are pinned; a pasted column can be long, so
-              // the verdicts are built as they scroll into view.
+    const header = FeatureHeader(
+      icon: Icons.fact_check,
+      title: 'Validar CPF e CNPJ',
+      description:
+          'Cole um ou vários, um por linha, com ou sem pontuação; até uma '
+          'coluna de planilha ou uma lista JSON. Cada um é reconhecido como '
+          'CPF ou CNPJ, inclusive o alfanumérico, e conferido na hora.',
+    );
+    const empty = ValueListCard(
+      values: [],
+      emptyText: 'Nenhum valor para validar ainda',
+    );
+    final summary = _Summary(
+      validCount: validCount,
+      invalidCount: invalidCount,
+    );
+    final actions = _Actions(
+      hasText: text.isNotEmpty,
+      onPaste: () => _paste(),
+      onExample: onExample,
+      onClear: onClear,
+    );
+    Widget tile(BuildContext context, int index) =>
+        _ResultTile(result: results[index]);
+    Widget separator(BuildContext context, int index) =>
+        const SizedBox(height: 8);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The pasted values fill the start pane and their verdicts the end
+        // one, so a long column is checked line against line.
+        if (useTwoPanes(constraints)) {
+          return TwoPaneLayout(
+            scrollControls: false,
+            controls: [
+              header,
+              const SizedBox(height: 20),
               Expanded(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const FeatureHeader(
-                            icon: Icons.fact_check,
-                            title: 'Validar CPF e CNPJ',
-                            description:
-                                'Cole um ou vários, um por linha, com ou sem '
-                                'pontuação; até uma coluna de planilha ou uma '
-                                'lista JSON. Cada um é reconhecido como CPF ou '
-                                'CNPJ, inclusive o alfanumérico, e conferido '
-                                'na hora.',
-                          ),
-                          const SizedBox(height: 20),
-                          _TextInput(text: text, onChanged: onTextChanged),
-                          const SizedBox(height: 16),
-                          if (results.isEmpty)
-                            const ValueListCard(
-                              values: [],
-                              emptyText: 'Nenhum valor para validar ainda',
-                            )
-                          else
-                            _Summary(
-                              validCount: validCount,
-                              invalidCount: invalidCount,
-                            ),
-                          const SizedBox(height: 12),
-                        ],
-                      ),
-                    ),
-                    SliverList.separated(
-                      itemCount: results.length,
-                      itemBuilder: (context, index) =>
-                          _ResultTile(result: results[index]),
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 8),
-                    ),
-                  ],
+                child: _TextInput(
+                  text: text,
+                  onChanged: onTextChanged,
+                  expands: true,
                 ),
               ),
-              const SizedBox(height: 16),
-              _Actions(
-                hasText: text.isNotEmpty,
-                onPaste: () => _paste(),
-                onExample: onExample,
-                onClear: onClear,
-              ),
             ],
+            actions: actions,
+            result: results.isEmpty
+                ? const ValueListCard(
+                    values: [],
+                    emptyText: 'Nenhum valor para validar ainda',
+                    expand: true,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      summary,
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ListView.separated(
+                          itemCount: results.length,
+                          itemBuilder: tile,
+                          separatorBuilder: separator,
+                        ),
+                      ),
+                    ],
+                  ),
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Padding(
+              padding: pagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only the actions are pinned; a pasted column can be long,
+                  // so the verdicts are built as they scroll into view.
+                  Expanded(
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              header,
+                              const SizedBox(height: 20),
+                              _TextInput(text: text, onChanged: onTextChanged),
+                              const SizedBox(height: 16),
+                              if (results.isEmpty) empty else summary,
+                              const SizedBox(height: 12),
+                            ],
+                          ),
+                        ),
+                        SliverList.separated(
+                          itemCount: results.length,
+                          itemBuilder: tile,
+                          separatorBuilder: separator,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  actions,
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -116,10 +163,18 @@ class ValidatorView extends StatelessWidget {
 
 /// Multi-line field kept in sync with the text held by the Bloc.
 class _TextInput extends StatefulWidget {
-  const _TextInput({required this.text, required this.onChanged});
+  const _TextInput({
+    required this.text,
+    required this.onChanged,
+    this.expands = false,
+  });
 
   final String text;
   final ValueChanged<String> onChanged;
+
+  /// Whether the field fills the height it is given, instead of growing
+  /// from three lines to six.
+  final bool expands;
 
   @override
   State<_TextInput> createState() => _TextInputState();
@@ -153,8 +208,10 @@ class _TextInputState extends State<_TextInput> {
   Widget build(BuildContext context) {
     return TextField(
       controller: _controller,
-      minLines: 3,
-      maxLines: 6,
+      minLines: widget.expands ? null : 3,
+      maxLines: widget.expands ? null : 6,
+      expands: widget.expands,
+      textAlignVertical: TextAlignVertical.top,
       keyboardType: TextInputType.multiline,
       autocorrect: false,
       enableSuggestions: false,

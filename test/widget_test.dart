@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_generator/main.dart';
 import 'package:fake_generator/shared/presentation/test_data_notice.dart';
+import 'package:fake_generator/shared/presentation/two_pane_layout.dart';
 import 'package:fake_generator/timestamp/data/timestamp_model.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -731,6 +732,98 @@ void main() {
     expect(find.text('Nenhuma expressão ainda'), findsOneWidget);
   });
 
+  group('16:9 window', () {
+    const tools = [
+      'CPF',
+      'CNPJ',
+      'Validar',
+      'UUID v4',
+      'Cron',
+      'Timestamp',
+      'Lorem',
+      'Senha',
+      'QR Code',
+      'Imagem',
+    ];
+
+    for (final size in const [Size(1280, 720), Size(1920, 1080)]) {
+      testWidgets('lays out every page in two panes at '
+          '${size.width.toInt()}×${size.height.toInt()}', (tester) async {
+        _setSurface(size);
+        await tester.pumpWidget(const MyApp());
+
+        for (final tool in tools) {
+          await _openInPanel(tester, tool);
+          expect(find.byType(TwoPaneLayout), findsOneWidget, reason: tool);
+          await tester.tap(
+            find.text(switch (tool) {
+              'Validar' => 'Ver exemplo',
+              'Timestamp' => 'Agora',
+              _ => 'Gerar',
+            }).last,
+          );
+          // pumpAndSettle rethrows the overflow assertion, so reaching the
+          // next tool means the page fits.
+          await tester.pumpAndSettle();
+        }
+      });
+    }
+
+    testWidgets('lists every tool in the side panel without scrolling', (
+      tester,
+    ) async {
+      _setSurface(const Size(1280, 720));
+      await tester.pumpWidget(const MyApp());
+
+      final last = find.descendant(
+        of: find.byType(NavigationDrawer),
+        matching: find.text(tools.last),
+      );
+      expect(tester.getRect(last).bottom, lessThan(720));
+    });
+
+    testWidgets('shows the CPF list beside the options, filling the height', (
+      tester,
+    ) async {
+      _setSurface(const Size(1280, 720));
+      await tester.pumpWidget(const MyApp());
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Quantidade de CPFs'),
+        '50',
+      );
+      await tester.tap(find.text('Gerar'));
+      await tester.pumpAndSettle();
+
+      final list = tester.getRect(find.byType(ListView).last);
+      final options = tester.getRect(find.text('Estado de emissão'));
+      expect(list.left, greaterThan(options.right));
+      expect(list.height, greaterThan(500));
+    });
+
+    testWidgets('shows the verdicts beside the pasted values', (tester) async {
+      _setSurface(const Size(1280, 720));
+      await tester.pumpWidget(const MyApp());
+      await _openInPanel(tester, 'Validar');
+
+      await tester.enterText(find.byType(TextField), '123.456.789-09');
+      await tester.pumpAndSettle();
+
+      final field = tester.getRect(find.byType(TextField));
+      final verdict = tester.getRect(find.text('1 válido'));
+      expect(verdict.left, greaterThan(field.right));
+      // The field fills the pane, down to the actions under it.
+      final paste = tester.getRect(find.widgetWithText(FilledButton, 'Colar'));
+      expect(paste.top - field.bottom, closeTo(16, 0.5));
+    });
+  });
+
+  testWidgets('keeps a single column in the 800×600 window', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    expect(find.byType(TwoPaneLayout), findsNothing);
+  });
+
   group('phone-sized window', () {
     // Roughly an iPhone 15 in logical pixels.
     setUp(() => _setSurface(const Size(393, 852)));
@@ -946,6 +1039,17 @@ Future<void> _open(WidgetTester tester, String tool) async {
   await tester.ensureVisible(entry);
   await tester.pumpAndSettle();
   await tester.tap(entry);
+  await tester.pumpAndSettle();
+}
+
+/// Opens [tool] from the side panel of a wide window.
+Future<void> _openInPanel(WidgetTester tester, String tool) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationDrawer),
+      matching: find.text(tool),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 

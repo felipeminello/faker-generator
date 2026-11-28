@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../shared/presentation/generator_actions.dart';
 import '../../shared/presentation/monospace.dart';
 import '../../shared/presentation/responsive.dart';
+import '../../shared/presentation/two_pane_layout.dart';
 import '../data/cron_field.dart';
 import '../data/cron_macro.dart';
 import '../data/cron_model.dart';
@@ -57,84 +58,114 @@ class CronView extends StatelessWidget {
     final value = expression.trim();
     final runs = cron?.nextRuns ?? const [];
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Padding(
-          padding: pagePadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only the actions are pinned: with the next runs and the
-              // reference the page is taller than a phone, so the rest
-              // scrolls.
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
+    final header = Row(
+      children: [
+        Icon(Icons.schedule, size: 32, color: theme.colorScheme.primary),
+        const SizedBox(width: 12),
+        Expanded(child: Text('Cron', style: theme.textTheme.headlineSmall)),
+        TextButton.icon(
+          onPressed: onShowExamples,
+          icon: const Icon(Icons.lightbulb_outline),
+          label: const Text('Exemplos'),
+        ),
+      ],
+    );
+    final description = Text(
+      'Editor de expressões cron, no estilo do crontab.guru. Escreva uma, '
+      'gere uma aleatória ou parta de um exemplo.',
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    final meaning = _DescriptionCard(cron: cron, error: error);
+    final editor = _Editor(
+      expression: expression,
+      error: error,
+      activeField: activeField,
+      fieldSpans: fieldSpans,
+      onChanged: onExpressionChanged,
+      onCursorMoved: onCursorMoved,
+    );
+    final reference = _Reference(activeField: activeField);
+    final actions = GeneratorActions(
+      value: value.isEmpty ? null : value,
+      onGenerate: onGenerate,
+      onClear: onClear,
+      regenerateLabel: 'Gerar nova',
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The reference sits beside the editor, so the values of the field
+        // being typed show without scrolling away from it.
+        if (useTwoPanes(constraints)) {
+          return TwoPaneLayout(
+            controls: [
+              header,
+              const SizedBox(height: 8),
+              description,
+              const SizedBox(height: 20),
+              meaning,
+              const SizedBox(height: 20),
+              editor,
+            ],
+            actions: actions,
+            result: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (runs.isNotEmpty) ...[
+                    _NextRuns(runs: runs),
+                    const SizedBox(height: 20),
+                  ],
+                  reference,
+                ],
+              ),
+            ),
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: pagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only the actions are pinned: with the next runs and the
+                  // reference the page is taller than a phone, so the rest
+                  // scrolls.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Icon(
-                            Icons.schedule,
-                            size: 32,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              'Cron',
-                              style: theme.textTheme.headlineSmall,
-                            ),
-                          ),
-                          TextButton.icon(
-                            onPressed: onShowExamples,
-                            icon: const Icon(Icons.lightbulb_outline),
-                            label: const Text('Exemplos'),
-                          ),
+                          header,
+                          const SizedBox(height: 8),
+                          description,
+                          const SizedBox(height: 20),
+                          meaning,
+                          const SizedBox(height: 20),
+                          editor,
+                          if (runs.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            _NextRuns(runs: runs),
+                          ],
+                          const SizedBox(height: 20),
+                          reference,
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Editor de expressões cron, no estilo do '
-                        'crontab.guru. Escreva uma, gere uma aleatória ou '
-                        'parta de um exemplo.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _DescriptionCard(cron: cron, error: error),
-                      const SizedBox(height: 20),
-                      _Editor(
-                        expression: expression,
-                        error: error,
-                        activeField: activeField,
-                        fieldSpans: fieldSpans,
-                        onChanged: onExpressionChanged,
-                        onCursorMoved: onCursorMoved,
-                      ),
-                      if (runs.isNotEmpty) ...[
-                        const SizedBox(height: 20),
-                        _NextRuns(runs: runs),
-                      ],
-                      const SizedBox(height: 20),
-                      _Reference(activeField: activeField),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  actions,
+                ],
               ),
-              const SizedBox(height: 16),
-              GeneratorActions(
-                value: value.isEmpty ? null : value,
-                onGenerate: onGenerate,
-                onClear: onClear,
-                regenerateLabel: 'Gerar nova',
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

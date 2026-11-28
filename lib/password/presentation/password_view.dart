@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/presentation/generator_actions.dart';
 import '../../shared/presentation/monospace.dart';
 import '../../shared/presentation/responsive.dart';
+import '../../shared/presentation/two_pane_layout.dart';
 import '../data/password_charset.dart';
 import '../data/password_model.dart';
 import '../data/password_options.dart';
@@ -46,85 +47,104 @@ class PasswordView extends StatelessWidget {
     final theme = Theme.of(context);
     final value = password?.value;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Padding(
-          padding: pagePadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only the actions are pinned: the options are long on a phone
-              // (one chip per special character), so everything above scrolls.
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
+    final header = Row(
+      children: [
+        Icon(Icons.password, size: 32, color: theme.colorScheme.primary),
+        const SizedBox(width: 12),
+        Expanded(child: Text('Senha', style: theme.textTheme.headlineSmall)),
+        TextButton.icon(
+          onPressed: onShowRecent,
+          icon: const Icon(Icons.history),
+          label: const Text('Recentes'),
+        ),
+      ],
+    );
+    final description = Text(
+      'Senha aleatória com os caracteres que você escolher. As últimas '
+      'geradas ficam salvas em Recentes.',
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    final optionsCard = _Options(
+      options: options,
+      onLengthChanged: onLengthChanged,
+      onCharsetToggled: onCharsetToggled,
+      onSymbolToggled: onSymbolToggled,
+      onSymbolsReset: onSymbolsReset,
+    );
+    final actions = GeneratorActions(
+      value: value,
+      onGenerate: onGenerate,
+      onClear: onClear,
+      onCopied: onCopied,
+      regenerateLabel: 'Gerar nova',
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (useTwoPanes(constraints)) {
+          return TwoPaneLayout(
+            controls: [
+              header,
+              const SizedBox(height: 8),
+              description,
+              const SizedBox(height: 20),
+              optionsCard,
+            ],
+            actions: actions,
+            result: _PasswordCard(value: value, expand: true),
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: pagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only the actions are pinned: the options are long on a
+                  // phone (one chip per special character), so everything
+                  // above scrolls.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Icon(
-                            Icons.password,
-                            size: 32,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              'Senha',
-                              style: theme.textTheme.headlineSmall,
-                            ),
-                          ),
-                          TextButton.icon(
-                            onPressed: onShowRecent,
-                            icon: const Icon(Icons.history),
-                            label: const Text('Recentes'),
-                          ),
+                          header,
+                          const SizedBox(height: 8),
+                          description,
+                          const SizedBox(height: 20),
+                          _PasswordCard(value: value),
+                          const SizedBox(height: 20),
+                          optionsCard,
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Senha aleatória com os caracteres que você escolher. '
-                        'As últimas geradas ficam salvas em Recentes.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _PasswordCard(value: value),
-                      const SizedBox(height: 20),
-                      _Options(
-                        options: options,
-                        onLengthChanged: onLengthChanged,
-                        onCharsetToggled: onCharsetToggled,
-                        onSymbolToggled: onSymbolToggled,
-                        onSymbolsReset: onSymbolsReset,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  actions,
+                ],
               ),
-              const SizedBox(height: 16),
-              GeneratorActions(
-                value: value,
-                onGenerate: onGenerate,
-                onClear: onClear,
-                onCopied: onCopied,
-                regenerateLabel: 'Gerar nova',
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
 /// Card holding the password (or the empty state).
 class _PasswordCard extends StatelessWidget {
-  const _PasswordCard({required this.value});
+  const _PasswordCard({required this.value, this.expand = false});
 
   final String? value;
+
+  /// Whether the card fills the height it is given (the result pane of a
+  /// wide window), with the password in its middle.
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +153,7 @@ class _PasswordCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
+      height: expand ? double.infinity : null,
       constraints: const BoxConstraints(minHeight: 96),
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 16 : 24,

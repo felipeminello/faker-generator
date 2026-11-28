@@ -11,12 +11,18 @@ class ValueListCard extends StatelessWidget {
     super.key,
     required this.values,
     this.emptyText = 'Nenhum valor gerado ainda',
+    this.expand = false,
   });
 
   final List<String> values;
 
   /// Shown while [values] is empty.
   final String emptyText;
+
+  /// Whether the card fills the height it is given (the result pane of a
+  /// `TwoPaneLayout`) instead of sizing itself: a list then shows as many
+  /// rows as the window has room for.
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +35,7 @@ class ValueListCard extends StatelessWidget {
 
     if (values.length > 1) {
       return Container(
-        height: 280,
+        height: expand ? double.infinity : 280,
         decoration: decoration,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
@@ -52,6 +58,7 @@ class ValueListCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
+      height: expand ? double.infinity : null,
       constraints: const BoxConstraints(minHeight: 96),
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 16 : 24,

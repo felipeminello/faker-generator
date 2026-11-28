@@ -6,6 +6,7 @@ import 'feature_header.dart';
 import 'generator_actions.dart';
 import 'responsive.dart';
 import 'test_data_notice.dart';
+import 'two_pane_layout.dart';
 import 'value_list_card.dart';
 
 /// Presentation widget shared by the generators that make lists (CPF, CNPJ):
@@ -78,67 +79,89 @@ class _ListGeneratorViewState extends State<ListGeneratorView> {
     final theme = Theme.of(context);
     final values = widget.values;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Padding(
-          padding: pagePadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only the actions are pinned: the options plus a list are
-              // taller than a phone, so the rest scrolls.
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      FeatureHeader(
-                        icon: widget.icon,
-                        title: widget.title,
-                        description: widget.description,
-                      ),
-                      const SizedBox(height: 12),
-                      const TestDataNotice(),
-                      const SizedBox(height: 20),
-                      // A Card (and not a plain Container) so the switch
-                      // tiles have a Material ancestor to paint their ink on.
-                      Card(
-                        elevation: 0,
-                        margin: EdgeInsets.zero,
-                        color: theme.colorScheme.surfaceContainerLow,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(
-                            color: theme.colorScheme.outlineVariant,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isCompact(context) ? 12 : 20,
-                            vertical: 16,
-                          ),
-                          child: widget.options,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      ValueListCard(key: _valuesKey, values: values),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              GeneratorActions(
-                value: values.isEmpty ? null : values.join('\n'),
-                onGenerate: _generate,
-                onClear: widget.onClear,
-                regenerateLabel: widget.regenerateLabel,
-                extraAction: ExportButton(onExport: widget.onExport),
-              ),
-            ],
-          ),
-        ),
+    final header = FeatureHeader(
+      icon: widget.icon,
+      title: widget.title,
+      description: widget.description,
+    );
+    // A Card (and not a plain Container) so the switch tiles have a Material
+    // ancestor to paint their ink on.
+    final options = Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact(context) ? 12 : 20,
+          vertical: 16,
+        ),
+        child: widget.options,
+      ),
+    );
+    final actions = GeneratorActions(
+      value: values.isEmpty ? null : values.join('\n'),
+      onGenerate: _generate,
+      onClear: widget.onClear,
+      regenerateLabel: widget.regenerateLabel,
+      extraAction: ExportButton(onExport: widget.onExport),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Side by side, the list fills the window's height next to the
+        // options, so there is nothing to scroll into view.
+        if (useTwoPanes(constraints)) {
+          return TwoPaneLayout(
+            controls: [
+              header,
+              const SizedBox(height: 12),
+              const TestDataNotice(),
+              const SizedBox(height: 20),
+              options,
+            ],
+            actions: actions,
+            result: ValueListCard(values: values, expand: true),
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: pagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only the actions are pinned: the options plus a list are
+                  // taller than a phone, so the rest scrolls.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          header,
+                          const SizedBox(height: 12),
+                          const TestDataNotice(),
+                          const SizedBox(height: 20),
+                          options,
+                          const SizedBox(height: 20),
+                          ValueListCard(key: _valuesKey, values: values),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  actions,
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

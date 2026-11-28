@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../../shared/presentation/count_field.dart';
 import '../../shared/presentation/feature_header.dart';
 import '../../shared/presentation/generator_actions.dart';
 import '../../shared/presentation/responsive.dart';
+import '../../shared/presentation/two_pane_layout.dart';
 import '../data/generated_image_model.dart';
 import '../data/image_size.dart';
 
@@ -55,61 +57,85 @@ class ImageGeneratorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Padding(
-          padding: pagePadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only the actions are pinned: the options plus the preview
-              // are taller than a phone, so the rest scrolls.
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const FeatureHeader(
-                        icon: Icons.palette,
-                        title: 'Imagem',
-                        description:
-                            'Imagens coloridas, no estilo psicodélico, para '
-                            'testar upload, layout e placeholders. Cada uma é '
-                            'desenhada por um algoritmo a partir de um número '
-                            'sorteado, então nunca se repete. "Download" '
-                            'salva em PNG no tamanho escolhido.',
-                      ),
-                      const SizedBox(height: 20),
-                      _Options(
-                        width: width,
-                        height: height,
-                        onWidthChanged: onWidthChanged,
-                        onHeightChanged: onHeightChanged,
-                        onSizeSelected: onSizeSelected,
-                      ),
-                      const SizedBox(height: 20),
-                      _Preview(width: width, height: height, preview: preview),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              GeneratorActions(
-                value: image?.fileName,
-                onGenerate: onGenerate,
-                onClear: onClear,
-                regenerateLabel: 'Gerar outra',
-                secondaryAction: GeneratorSecondaryAction(
-                  label: saving ? 'Salvando…' : 'Download',
-                  icon: Icons.download,
-                  onPressed: onDownload,
-                ),
-              ),
-            ],
-          ),
-        ),
+    const header = FeatureHeader(
+      icon: Icons.palette,
+      title: 'Imagem',
+      description:
+          'Imagens coloridas, no estilo psicodélico, para testar upload, '
+          'layout e placeholders. Cada uma é desenhada por um algoritmo a '
+          'partir de um número sorteado, então nunca se repete. "Download" '
+          'salva em PNG no tamanho escolhido.',
+    );
+    final options = _Options(
+      width: width,
+      height: height,
+      onWidthChanged: onWidthChanged,
+      onHeightChanged: onHeightChanged,
+      onSizeSelected: onSizeSelected,
+    );
+    final actions = GeneratorActions(
+      value: image?.fileName,
+      onGenerate: onGenerate,
+      onClear: onClear,
+      regenerateLabel: 'Gerar outra',
+      secondaryAction: GeneratorSecondaryAction(
+        label: saving ? 'Salvando…' : 'Download',
+        icon: Icons.download,
+        onPressed: onDownload,
       ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (useTwoPanes(constraints)) {
+          return TwoPaneLayout(
+            controls: [header, const SizedBox(height: 20), options],
+            actions: actions,
+            result: _Preview(
+              width: width,
+              height: height,
+              preview: preview,
+              fill: true,
+            ),
+          );
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: pagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only the actions are pinned: the options plus the
+                  // preview are taller than a phone, so the rest scrolls.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          header,
+                          const SizedBox(height: 20),
+                          options,
+                          const SizedBox(height: 20),
+                          _Preview(
+                            width: width,
+                            height: height,
+                            preview: preview,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  actions,
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -221,11 +247,23 @@ class _Preview extends StatelessWidget {
     required this.width,
     required this.height,
     required this.preview,
+    this.fill = false,
   });
 
   final int width;
   final int height;
   final Uint8List? preview;
+
+  /// Whether the frame grows to the largest size the given space holds (the
+  /// result pane of a wide window), instead of at most 360 pixels tall.
+  final bool fill;
+
+  /// Room left under the frame for the size.
+  static const _captionHeight = 40.0;
+
+  /// Longer side of the frame, at most, when it fills: 1.5 times the
+  /// preview's own 480 pixels still looks sharp.
+  static const _maxFilledSide = 720.0;
 
   @override
   Widget build(BuildContext context) {
@@ -240,6 +278,10 @@ class _Preview extends StatelessWidget {
         label: 'Imagem psicodélica de $width×$height pixels',
         child: Image.memory(
           preview,
+          // As big as the frame, even past the preview's own 480 pixels
+          // (the frame of a wide window is larger).
+          width: double.infinity,
+          height: double.infinity,
           fit: BoxFit.contain,
           // Keeps the old picture up while the next one decodes, so typing
           // a size does not flash an empty frame.
@@ -268,33 +310,62 @@ class _Preview extends StatelessWidget {
       );
     }
 
+    // The frame takes the image's proportions, within reason: a 4096×1
+    // strip would otherwise be an invisible line. The picture is fitted
+    // inside, so it keeps its true shape either way.
+    final aspectRatio = (width / height).clamp(0.5, 2.5);
+    final frame = Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      child: content,
+    );
+    final caption = Text(
+      '$width × $height pixels · PNG',
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+    );
+
+    if (fill) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final maxWidth = min(constraints.maxWidth, _maxFilledSide);
+          final maxHeight = min(
+            constraints.maxHeight - _captionHeight,
+            _maxFilledSide,
+          );
+          final frameWidth = max(0.0, min(maxWidth, maxHeight * aspectRatio));
+
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: frameWidth,
+                  height: frameWidth / aspectRatio,
+                  child: frame,
+                ),
+                const SizedBox(height: 12),
+                caption,
+              ],
+            ),
+          );
+        },
+      );
+    }
+
     return Column(
       children: [
-        // The frame takes the image's proportions, within reason: a
-        // 4096×1 strip would otherwise be an invisible line. The picture is
-        // fitted inside, so it keeps its true shape either way.
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 360),
-          child: AspectRatio(
-            aspectRatio: (width / height).clamp(0.5, 2.5),
-            child: Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
-              ),
-              clipBehavior: Clip.antiAlias,
-              alignment: Alignment.center,
-              child: content,
-            ),
-          ),
+          child: AspectRatio(aspectRatio: aspectRatio, child: frame),
         ),
         const SizedBox(height: 12),
-        Text(
-          '$width × $height pixels · PNG',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: muted),
-        ),
+        caption,
       ],
     );
   }
