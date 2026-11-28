@@ -321,6 +321,7 @@ tool/
 ├── applestore_publish.sh          # Builds the iOS IPA or macOS .pkg and sends it to TestFlight / App Store review
 ├── release_notes.txt              # What to Test / What's New per language, loaded by applestore_publish.sh
 ├── notarize.sh                    # Signs the macOS .app with Developer ID, notarizes it and zips it
+├── install_macos.sh               # Builds the macOS release and copies the .app to /Applications
 └── store_media/                   # App Store screenshots (see "App Store screenshots")
     ├── capture.py                 # Runs the scenes on a simulator or the Mac and saves the raw captures
     ├── compose.py                 # Frames + captions → assets/store_media/{iphone,ipad,mac} (git-ignored)
