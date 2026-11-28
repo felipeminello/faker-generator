@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Assina o Massa de Teste.app com o Developer ID, notariza na Apple e gera o zip
+# Assina o Fake Generator.app com o Developer ID, notariza na Apple e gera o zip
 # para distribuir fora da App Store. Sem isso o macOS bloqueia o app baixado com
-# "A Apple não pôde verificar se o item Massa de Teste está livre de malware".
+# "A Apple não pôde verificar se o item Fake Generator está livre de malware".
 #
 # Uso:
 #   ASC_ISSUER_ID=<issuer> ASC_KEY_ID=<key> TEAM_ID=<team> tool/notarize.sh [--app caminho/Massa\ de\ Teste.app] [--zip saida.zip]
@@ -19,7 +19,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-app="build/macos/Build/Products/Release/Massa de Teste.app"
+app="build/macos/Build/Products/Release/Fake Generator.app"
 zip=build/macos/FakeGenerator-macos.zip
 while [[ $# -gt 0 ]]; do
   case $1 in

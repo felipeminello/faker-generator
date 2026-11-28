@@ -23,7 +23,7 @@ Os textos para a Apple (a linha do campo Notes e a resposta no App Review) estã
 
 ## Roteiro (cerca de 3 minutos, sem pressa entre os toques)
 
-1. **Abertura:** ligue a gravação de tela pela Central de Controle. Abra o TestFlight e mostre "1.3.0 (2)", depois volte à tela inicial e toque em "Massa Teste".
+1. **Abertura:** ligue a gravação de tela pela Central de Controle. Abra o TestFlight e mostre "1.3.0 (2)", depois volte à tela inicial e toque em "Fake Generator".
 2. **CPF:** mude a quantidade para 10, escolha SP em "Estado de emissão", ligue e desligue "Com pontuação" e toque em **Gerar**. Depois **Copiar**, e por fim **Exportar → CSV**, salvando em Arquivos.
 3. **CNPJ:** gere os do tipo Numérico, depois os Alfanuméricos, desmarque "Matriz" (filiais) e exporte em **JSON**.
 4. **Validar:** toque em "Ver exemplo" e role pelos resultados. Limpe, toque em **Colar** e depois em **"Permitir Colar"**. A Apple pediu explicitamente para mostrar os pedidos de permissão. Role pelas explicações de cada linha.

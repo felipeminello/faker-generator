@@ -20,7 +20,7 @@ void main() {
   testWidgets('starts on the CPF page in the empty state', (tester) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Massa de Teste'), findsOneWidget);
+    expect(find.text('Fake Generator'), findsOneWidget);
     expect(find.text('CPF'), findsWidgets);
     expect(find.text('Nenhum valor gerado ainda'), findsOneWidget);
   });

@@ -234,7 +234,7 @@ def mac_window(screen):
         draw.ellipse((x - 13, MAC_TITLE_BAR // 2 - 13,
                       x + 13, MAC_TITLE_BAR // 2 + 13), fill=color)
     title = font(26, 600, 28)
-    draw.text((width // 2, MAC_TITLE_BAR // 2), 'Massa de Teste',
+    draw.text((width // 2, MAC_TITLE_BAR // 2), 'Fake Generator',
               font=title, fill=text, anchor='mm')
     window.paste(screen.convert('RGBA'), (0, MAC_TITLE_BAR))
     mask = Image.new('L', window.size, 0)

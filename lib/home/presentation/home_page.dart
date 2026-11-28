@@ -14,7 +14,7 @@ import '../../uuid/presentation/uuid_page.dart';
 import '../../validator/presentation/validator_page.dart';
 
 /// Name shown in the app bar.
-const appTitle = 'Massa de Teste';
+const appTitle = 'Fake Generator';
 
 /// Root page that switches between the tools.
 ///

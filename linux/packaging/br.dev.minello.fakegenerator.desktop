@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Massa de Teste
+Name=Fake Generator
 Comment=Dados de teste: gere e valide CPF e CNPJ (inclusive alfanumérico)
 Exec=fake_generator
 Icon=br.dev.minello.fakegenerator

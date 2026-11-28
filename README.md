@@ -1,4 +1,4 @@
-# Massa de Teste
+# Fake Generator
 
 Test data for Brazilian developers and QA: a Flutter app that generates and
 validates **CPF** and **CNPJ** numbers — including the new **alphanumeric
@@ -7,8 +7,9 @@ generates **UUID v4**s, explains **cron** expressions in Portuguese, and has
 **Lorem Ipsum**, **password**, **QR Code** and **image** generators. Everything runs
 offline, with one-click copy to the clipboard.
 
-The app was called "Fake Generator" until version 1.2; the Dart package and the
-application id still carry that name (see "Where the app name lives").
+The app is called "Fake Generator" again: it was briefly renamed "Massa de Teste"
+(1.3) while it went through App Store review, and the rename was reverted once
+the App Store release was dropped (see "Where the app name lives").
 
 Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 
@@ -386,9 +387,7 @@ in [pubspec.yaml](pubspec.yaml).
 
 ## Where the app name lives
 
-"Massa de Teste" is set per platform; update all of these together. The
-iOS and Android home screens use the shorter **Massa Teste**, which fits under
-the icon without being cut:
+"Fake Generator" is set per platform; update all of these together:
 
 | Platform | File | Key |
 | --- | --- | --- |
