@@ -20,6 +20,8 @@ import 'qr_code/bloc/qr_code_bloc.dart';
 import 'qr_code/data/qr_code_download_repository.dart';
 import 'qr_code/data/qr_code_repository.dart';
 import 'shared/data/list_export_repository.dart';
+import 'timestamp/bloc/timestamp_bloc.dart';
+import 'timestamp/data/timestamp_repository.dart';
 import 'uuid/bloc/uuid_bloc.dart';
 import 'uuid/data/uuid_repository.dart';
 import 'validator/bloc/validator_bloc.dart';
@@ -43,6 +45,7 @@ class MyApp extends StatelessWidget {
         RepositoryProvider(create: (_) => PasswordRepository()),
         RepositoryProvider(create: (_) => PasswordHistoryRepository()),
         RepositoryProvider(create: (_) => CronRepository()),
+        RepositoryProvider(create: (_) => TimestampRepository()),
         RepositoryProvider(create: (_) => QrCodeRepository()),
         RepositoryProvider(create: (_) => QrCodeDownloadRepository()),
         RepositoryProvider(create: (_) => ImageGeneratorRepository()),
@@ -82,6 +85,10 @@ class MyApp extends StatelessWidget {
           ),
           BlocProvider(
             create: (context) => CronBloc(context.read<CronRepository>()),
+          ),
+          BlocProvider(
+            create: (context) =>
+                TimestampBloc(context.read<TimestampRepository>()),
           ),
           BlocProvider(
             create: (context) => QrCodeBloc(

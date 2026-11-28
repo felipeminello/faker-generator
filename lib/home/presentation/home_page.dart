@@ -10,6 +10,7 @@ import '../../lorem/presentation/lorem_page.dart';
 import '../../password/presentation/password_page.dart';
 import '../../qr_code/presentation/qr_code_page.dart';
 import '../../shared/presentation/responsive.dart';
+import '../../timestamp/presentation/timestamp_page.dart';
 import '../../uuid/presentation/uuid_page.dart';
 import '../../validator/presentation/validator_page.dart';
 
@@ -69,6 +70,12 @@ class _HomePageState extends State<HomePage> {
         selectedIcon: Icons.schedule,
         label: 'Cron',
         page: CronPage(),
+      ),
+      _Tool(
+        icon: Icons.timer_outlined,
+        selectedIcon: Icons.timer,
+        label: 'Timestamp',
+        page: TimestampPage(),
       ),
     ]),
     _Section('Outras ferramentas', [

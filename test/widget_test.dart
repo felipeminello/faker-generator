@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_generator/main.dart';
 import 'package:fake_generator/shared/presentation/test_data_notice.dart';
+import 'package:fake_generator/timestamp/data/timestamp_model.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -154,6 +155,83 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
     expect(clipboard, [latest]);
     expect(find.text('Copiado para a área de transferência'), findsOneWidget);
+  });
+
+  testWidgets('converts a timestamp typed on the Timestamp page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Timestamp');
+
+    // The live clock, and examples to try while the field is empty.
+    expect(find.byKey(const Key('timestamp-clock')), findsOneWidget);
+    expect(find.text('Experimente'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '1700000000');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Timestamp Unix em segundos'), findsOneWidget);
+    expect(find.text('1700000000000'), findsOneWidget);
+    expect(find.text('14/11/2023 22:13:20'), findsOneWidget);
+    expect(find.text('2023-11-14T22:13:20.000Z'), findsOneWidget);
+    expect(find.text('Experimente'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'amanhã');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Não reconheci “amanhã”'), findsOneWidget);
+    expect(find.text('Experimente'), findsOneWidget);
+  });
+
+  testWidgets('reads a date without an offset as local time or UTC', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Timestamp');
+
+    final example = find.text('27/11/2026 10:30');
+    await tester.ensureVisible(example);
+    await tester.tap(example);
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, '27/11/2026 10:30'), findsOneWidget);
+    expect(
+      find.text('Data sem fuso horário, lida no horário local'),
+      findsOneWidget,
+    );
+    expect(find.text('Ler a data como:'), findsOneWidget);
+
+    final utc = find.descendant(
+      of: find.byType(SegmentedButton<TimestampZone>),
+      matching: find.text('UTC'),
+    );
+    await tester.ensureVisible(utc);
+    await tester.tap(utc);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Data sem fuso horário, lida como UTC'), findsOneWidget);
+    expect(find.text('2026-11-27T10:30:00.000Z'), findsOneWidget);
+    expect(find.text('1795775400'), findsOneWidget);
+  });
+
+  testWidgets('"Agora" converts the current time, and Limpar clears it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Timestamp');
+
+    await tester.tap(find.text('Agora').last);
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, matches(RegExp(r'^\d{10}$')));
+    expect(find.text('Timestamp Unix em segundos'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Limpar'));
+    await tester.pumpAndSettle();
+
+    expect(field.controller!.text, isEmpty);
+    expect(find.text('Experimente'), findsOneWidget);
   });
 
   testWidgets('explains a cron expression as it is typed', (tester) async {
@@ -728,6 +806,7 @@ void main() {
         'CNPJ',
         'Validar',
         'Cron',
+        'Timestamp',
         'Lorem',
         'QR Code',
         'Imagem',
@@ -751,6 +830,7 @@ void main() {
         'Validar',
         'UUID v4',
         'Cron',
+        'Timestamp',
         'Lorem',
         'Senha',
         'QR Code',
@@ -758,7 +838,11 @@ void main() {
       ]) {
         await _openOnPhone(tester, tool);
         await tester.tap(
-          find.text(tool == 'Validar' ? 'Ver exemplo' : 'Gerar'),
+          find.text(switch (tool) {
+            'Validar' => 'Ver exemplo',
+            'Timestamp' => 'Agora',
+            _ => 'Gerar',
+          }).last,
         );
         await tester.pumpAndSettle();
         // pumpAndSettle rethrows the overflow assertion raised by a Row or

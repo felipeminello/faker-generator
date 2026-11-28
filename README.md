@@ -3,7 +3,8 @@
 Test data for Brazilian developers and QA: a Flutter app that generates and
 validates **CPF** and **CNPJ** numbers — including the new **alphanumeric
 CNPJ** — one at a time or in lists exported as CSV, JSON or TXT. It also
-generates **UUID v4**s, explains **cron** expressions in Portuguese, and has
+generates **UUID v4**s, explains **cron** expressions in Portuguese, converts
+**Unix timestamps** to dates and back, and has
 **Lorem Ipsum**, **password**, **QR Code** and **image** generators. Everything runs
 offline, with one-click copy to the clipboard.
 
@@ -16,7 +17,7 @@ Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 ## Features
 
 The tools are grouped as **CPF e CNPJ** (CPF, CNPJ, Validar),
-**Desenvolvimento** (UUID v4, Cron) and **Outras ferramentas** (Lorem, Senha,
+**Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Lorem, Senha,
 QR Code, Imagem).
 
 - **CPF** — valid Cadastro de Pessoa Física numbers (`Random.secure()`),
@@ -99,6 +100,32 @@ QR Code, Imagem).
   of them starts with `*`, and then **both** must match; the description and
   the next runs follow that rule. Dates that never exist (`0 0 30 2 *`) are
   flagged.
+- **Timestamp** — a Unix timestamp converter, both ways, in the spirit of
+  [epochconverter.com](https://www.epochconverter.com/). One field takes
+  whatever is pasted or typed and tells what it is under the field:
+  timestamps by their number of digits (up to 11 are **seconds**, 12–14
+  **milliseconds**, 15–17 **microseconds**, 18–19 **nanoseconds**; negative
+  ones and fractions like Python's `1700000000.5` too), or dates as **ISO
+  8601**/SQL (`2026-11-27T13:30:00Z`, `2026-11-27 10:30`), Brazilian
+  (`27/11/2026 10:30`, `27/11/2026, às 10h30`), long-form Portuguese
+  (`27 de novembro de 2026`), **HTTP/RFC 2822** (`Fri, 27 Nov 2026 13:30:00
+  GMT`) or JavaScript's `Date.toString()`. Quotes and a trailing comma from
+  JSON/CSV are ignored, and every format the page shows reads back. A date
+  without an offset is read in local time, or in **UTC** with the choice that
+  shows up under the field (it sticks for the next dates); dates that do not
+  exist are explained ("O dia 31 não existe em fevereiro de 2026...").
+
+  The result lists, each with its own copy button: seconds, milliseconds and
+  microseconds; local time (with the zone, `UTC-03:00`), UTC, long form
+  ("terça-feira, 14 de novembro de 2023, às 19:13:20"), relative to now ("há 3
+  anos", with the exact difference), ISO 8601 in UTC and with the local
+  offset, SQL, HTTP-date, and weekday, day of the year and ISO week. A live
+  clock at the top shows the current timestamp, ticking while the page is
+  shown; **Agora** converts it, **Colar** pastes, the calendar button in the
+  field picks a date and time, and the empty page offers one example of each
+  kind. "Local" is the device's zone, with its history (an old date gets the
+  offset of its time, daylight saving included); other zones are not
+  offered, since they would need the IANA database.
 - **QR Code** — type a text, link, Wi-Fi string, e-mail or phone and the code
   is drawn as you type, black on white with the standard 4-module quiet zone.
   Pick the error correction level (**L** ~7%, **M** ~15%, **Q** ~25%, **H**
@@ -170,6 +197,7 @@ lib/
 │       └── home_page.dart         # Shell: tools by section; side panel, rail or bottom bar + "Mais"
 ├── shared/
 │   ├── data/
+│   │   ├── portuguese_dates.dart  # Month and weekday names, twoDigits (cron, timestamp)
 │   │   ├── save_file.dart         # SaveFile: the "save as" dialog, replaceable in tests
 │   │   ├── png.dart               # PNG encoder (pure Dart: zlib + CRC32, Sub filter), grayscale or RGB
 │   │   ├── export_format.dart     # CSV / JSON / TXT encoding of a list
@@ -297,7 +325,7 @@ lib/
     │   ├── cron_macro.dart        # @yearly ... @reboot and what they stand for
     │   ├── cron_schedule.dart     # Parser (with per-field errors) + next runs
     │   ├── cron_description.dart  # Portuguese description ("Às 04:05.")
-    │   ├── cron_text.dart         # Portuguese words: lists, month and weekday names
+    │   ├── cron_text.dart         # Portuguese words: lists, weekday plurals (+ shared date names)
     │   ├── cron_model.dart        # Explained expression: description + next runs
     │   ├── cron_example.dart      # The "Exemplos" list
     │   └── cron_repository.dart   # explain(), random(), field positions
@@ -305,6 +333,20 @@ lib/
         ├── cron_page.dart         # Bloc wiring (refreshes the next runs when shown)
         ├── cron_view.dart         # Description, editor + field chips, next runs, reference
         └── cron_examples.dart     # "Exemplos": bottom sheet on phones, dialog on desktop
+└── timestamp/
+    ├── bloc/                      # TimestampBloc (+ live clock), TimestampEvent, TimestampState
+    │   ├── timestamp_bloc.dart
+    │   ├── timestamp_event.dart
+    │   └── timestamp_state.dart
+    ├── data/
+    │   ├── local_zone.dart        # The "local" zone: the device's, or a fixed one in tests
+    │   ├── timestamp_parser.dart  # Timestamps by digit count; ISO/SQL, BR, long-form, HTTP, JS dates
+    │   ├── timestamp_formats.dart # BR, long-form, ISO, SQL, HTTP, relative, ISO week
+    │   ├── timestamp_model.dart   # Formats, model, current time, zone choice, examples, errors
+    │   └── timestamp_repository.dart # convert(), now(), inputFor() a picked date
+    └── presentation/
+        ├── timestamp_page.dart    # Bloc wiring; starts/stops the clock with the page
+        └── timestamp_view.dart    # Clock, field + calendar, zone choice, examples, formats
 
 assets/
 └── icon/                          # Icon sources (generated, see "App icon")
@@ -347,6 +389,7 @@ test/
 ├── lorem/                         # LoremRepository (unit/amount rules) + LoremBloc tests
 ├── password/                      # Generation, options, persisted history + PasswordBloc tests
 ├── cron/                          # Parser + next runs, descriptions, random, CronBloc tests
+├── timestamp/                     # Every input format, every output, errors, ISO weeks + TimestampBloc (clock) tests
 ├── qr_code/                       # Encoding, level limits, samples, PNG output, QrCodeBloc (incl. download) tests
 └── image_generator/               # Recipe (deterministic, colorful, resolution-free), previews, ImageGeneratorBloc (incl. download) tests
 
