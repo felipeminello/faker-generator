@@ -46,6 +46,24 @@ jobs:
             echo "::error::Configuração do R2 ausente: ${missing[*]} (veja \"Releases\" no README)"
             exit 1
           fi
+          # Um ID errado (o endpoint inteiro, um espaço no fim, outro ID da
+          # conta) vira um host fora do certificado *.r2.cloudflarestorage.com e
+          # o upload só falha no fim, com "TLS (SSL) negotiation failed". Aqui
+          # pegamos os erros de formato; um ID hex de outra coisa ainda passa.
+          if [[ ! $R2_ACCOUNT_ID =~ ^[0-9a-f]{32}$ ]]; then
+            echo "::error::R2_ACCOUNT_ID deve ser só o Account ID (32 caracteres hexadecimais), sem https:// nem .r2.cloudflarestorage.com"
+            exit 1
+          fi
+          # O token R2 mostra três valores; só estes dois vão para o workflow
+          # (o "Token value" cfat_… é da API REST e não serve aqui).
+          if [[ ! $R2_ACCESS_KEY_ID =~ ^[0-9a-f]{32}$ ]]; then
+            echo "::error::R2_ACCESS_KEY_ID tem ${#R2_ACCESS_KEY_ID} caracteres; deve ser o Access Key ID do token R2 (32 hexadecimais)"
+            exit 1
+          fi
+          if [[ ! $R2_SECRET_ACCESS_KEY =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::R2_SECRET_ACCESS_KEY tem ${#R2_SECRET_ACCESS_KEY} caracteres; deve ser o Secret Access Key do token R2 (64 hexadecimais)"
+            exit 1
+          fi
           # No disparo manual a tag é criada pela release; se já existir, os
           # binários iriam para uma release de outro commit.
           if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]] &&
