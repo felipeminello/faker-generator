@@ -25,10 +25,25 @@ jobs:
         env:
           VERSION: ${{ inputs.version || github.ref_name }}
           GH_TOKEN: ${{ github.token }}
+          # Só para conferir que estão configurados antes dos builds (o do
+          # macOS leva ~20 min); o envio para o R2 acontece no job release.
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           version=${VERSION#v}
           if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Versão inválida: '$VERSION' (use X.Y.Z)"
+            exit 1
+          fi
+          missing=()
+          for name in R2_BUCKET R2_PUBLIC_URL R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            [[ -n ${!name} ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Configuração do R2 ausente: ${missing[*]} (veja \"Releases\" no README)"
             exit 1
           fi
           # No disparo manual a tag é criada pela release; se já existir, os
@@ -155,12 +170,86 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           path: artifacts
+      # Com o repositório privado, os assets da GitHub Release só abrem para
+      # quem tem acesso a ele; o download público sai do bucket R2, pelo
+      # domínio público dele (R2_PUBLIC_URL). Cada versão fica em
+      # releases/v<versão>/ e releases/latest/ + releases/latest.json apontam
+      # para a maior versão publicada, para links fixos na landing page.
+      - name: Upload to Cloudflare R2
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_ENDPOINT_URL_S3: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          # O AWS CLI recente envia checksums que o R2 nem sempre aceita.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          base=${R2_PUBLIC_URL%/}
+          bucket=s3://$R2_BUCKET/releases
+          files=(
+            artifacts/macos-build/FakeGenerator-macos.zip
+            artifacts/windows-build/FakeGenerator-windows.zip
+            artifacts/linux-build/FakeGenerator-linux.zip
+          )
+
+          for file in "${files[@]}"; do
+            aws s3 cp "$file" "$bucket/v$VERSION/" --only-show-errors \
+              --content-type application/zip \
+              --cache-control "public, max-age=31536000, immutable"
+          done
+
+          # latest só avança: uma correção de versão antiga (1.4.1 depois da
+          # 1.5.0) não deve tomar o lugar da mais nova.
+          current=$(aws s3 cp "$bucket/latest.json" - 2>/dev/null | jq -r '.version // empty' || true)
+          newest=$(printf '%s\n' "$VERSION" "$current" | sed '/^$/d' | sort -V | tail -n 1)
+          if [[ $newest == "$VERSION" ]]; then
+            for file in "${files[@]}"; do
+              aws s3 cp "$file" "$bucket/latest/" --only-show-errors \
+                --content-type application/zip \
+                --cache-control "public, max-age=300"
+            done
+            jq -n --arg version "$VERSION" --arg base "$base/releases/v$VERSION" \
+              --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{
+                version: $version,
+                published_at: $date,
+                downloads: {
+                  macos: "\($base)/FakeGenerator-macos.zip",
+                  windows: "\($base)/FakeGenerator-windows.zip",
+                  linux: "\($base)/FakeGenerator-linux.zip"
+                }
+              }' > latest.json
+            aws s3 cp latest.json "$bucket/latest.json" --only-show-errors \
+              --content-type application/json \
+              --cache-control "public, max-age=300"
+            latest_note="releases/latest/ agora aponta para v$VERSION."
+          else
+            latest_note="releases/latest/ continua em v$current (mais nova que v$VERSION)."
+          fi
+
+          {
+            echo "## Downloads v$VERSION"
+            echo
+            echo "| Plataforma | Link |"
+            echo "| --- | --- |"
+            echo "| macOS | $base/releases/v$VERSION/FakeGenerator-macos.zip |"
+            echo "| Windows | $base/releases/v$VERSION/FakeGenerator-windows.zip |"
+            echo "| Linux | $base/releases/v$VERSION/FakeGenerator-linux.zip |"
+            echo
+            echo "$latest_note"
+          } > downloads.md
+          cat downloads.md >> "$GITHUB_STEP_SUMMARY"
       - name: Create GitHub Release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           # No disparo manual não há tag no ref: cria v<versão> no commit buildado.
           tag_name: v${{ needs.version.outputs.version }}
           target_commitish: ${{ github.sha }}
+          # Os links públicos (R2) vão no topo; as notas geradas vêm depois.
+          body_path: downloads.md
           generate_release_notes: true
           files: |
             artifacts/macos-build/FakeGenerator-macos.zip

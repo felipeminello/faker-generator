@@ -57,7 +57,7 @@ python3 tool/store_media/capture.py <udid> iphone  # App Store screenshots (also
 python3 tool/store_media/creative.py               # App Store header and search result images (after capture.py iphone)
 ```
 
-Releases: pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml), which builds macOS (notarized), Windows, and Linux and attaches the zips to a GitHub Release. The macOS Release config signs with Apple Development (for `tool/applestore_publish.sh`), so CI builds with an `XCODE_XCCONFIG_FILE` ad-hoc override before `notarize.sh` re-signs — keep that step if the signing settings change. See "Releases" in README.md for the required secrets.
+Releases: pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml), which builds macOS (notarized), Windows, and Linux, uploads the zips to Cloudflare R2 (`releases/v<version>/`, `releases/latest/`, `releases/latest.json`; the repo is private, so R2 is where public downloads come from) and attaches them to a GitHub Release. The macOS Release config signs with Apple Development (for `tool/applestore_publish.sh`), so CI builds with an `XCODE_XCCONFIG_FILE` ad-hoc override before `notarize.sh` re-signs — keep that step if the signing settings change. See "Releases" in README.md for the required secrets.
 
 ## Notes
 

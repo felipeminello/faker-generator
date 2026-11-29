@@ -10,7 +10,7 @@
   //   secundária #635B70 / #E9DEF8 / #4B4358, terciária #7E525D / #FFD9E1 / #643B46
   //   erro #BA1A1A / #FFDAD6 / #93000A, inverso #322F35 / #F5EFF7
   // Para regenerar a paleta, rode um teste que imprima ColorScheme.fromSeed.
-  "workbench.colorTheme": "Default Light Modern",
+  "workbench.colorTheme": "Light Modern",
   "editor.semanticHighlighting.enabled": true,
   "workbench.colorCustomizations": {
     // Marca
