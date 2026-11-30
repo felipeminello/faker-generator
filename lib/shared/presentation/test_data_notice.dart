@@ -1,21 +1,31 @@
 import 'package:flutter/material.dart';
 
-/// Notice shown on the document generators (CPF, CNPJ) saying what the
-/// numbers are for and what they are not.
+/// Notice shown on the list generators (CPF, CNPJ, card numbers) saying what
+/// the numbers are for and what they are not.
 ///
 /// It stays on screen, rather than in a one-time dialog, because App Review
 /// rejected the app under guideline 5 (legal) for generating Brazilian
 /// taxpayer numbers: whoever opens the page has to see that they are
 /// fictitious test data that must not be used as someone's document.
 class TestDataNotice extends StatelessWidget {
-  const TestDataNotice({super.key});
+  const TestDataNotice({super.key, this.text = documentsText});
 
-  static const text =
+  /// The notice of the CPF and CNPJ pages.
+  static const documentsText =
       'Só para testar software. Os números são sorteados pelo algoritmo '
       'público dos dígitos verificadores: não são documentos, não saem de '
       'nenhum cadastro da Receita Federal e não devem ser usados para '
       'identificar você ou outra pessoa em cadastros reais. Usar documento '
       'de terceiros ou falso é crime.';
+
+  /// The notice of the card number page.
+  static const cardsText =
+      'Só para testar software. Os números seguem o prefixo da bandeira e '
+      'o algoritmo de Luhn, mas não pertencem a nenhum cartão emitido: não '
+      'têm titular, conta nem limite, e qualquer compra real com eles é '
+      'recusada. Usar cartão de terceiros ou falso é crime.';
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {

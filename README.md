@@ -17,8 +17,8 @@ Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 ## Features
 
 The tools are grouped as **CPF e CNPJ** (CPF, CNPJ, Validar),
-**Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Lorem, Senha,
-QR Code, Imagem).
+**Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Cartão,
+Lorem, Senha, QR Code, Imagem).
 
 - **CPF** — valid Cadastro de Pessoa Física numbers (`Random.secure()`),
   formatted `XXX.XXX.XXX-XX` or as 11 bare digits (**Com pontuação**). Generate
@@ -59,6 +59,16 @@ QR Code, Imagem).
   ones.
 - **UUID v4** — random RFC 4122 version-4 identifiers (generated with
   `Random.secure()`).
+- **Cartão** — credit card numbers for payment form tests: the chosen
+  **Bandeira** (Visa, Mastercard, Elo, American Express, Hipercard, Diners
+  Club, Discover or JCB) sets the prefix (BIN range) and the length, and the
+  last digit is the Luhn check digit. Elo BINs that fall inside Visa's "4" are
+  never produced as Visa, so every number reads as its own brand only.
+  **Com espaços** groups the digits as printed on the card (`4111 1111 1111
+  1111`, `3782 822463 10005` for American Express, `3056 930902 5904` for
+  Diners). Amount (1 to 1000, all distinct), copy and export work as on the
+  CPF page (the CSV column is `cartao`, the file `cartoes-<bandeira>`). The
+  numbers belong to no issued card.
 - **Lorem Ipsum** — placeholder text in the spirit of [lipsum.com](https://lipsum.com/).
   Pick the unit (**parágrafos**, **palavras**, **letras** or **listas**), the
   amount, and whether the text opens with the classic
@@ -225,13 +235,13 @@ lib/
 │   │   └── list_export_repository.dart # Saves a list via file_picker's "save as" + ExportStatus
 │   └── presentation/
 │       ├── generator_view.dart    # One-value generator UI (UUID)
-│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ): options, list, actions
+│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ, Cartão): options, list, actions
 │       ├── generator_actions.dart # Gerar/Copiar/Limpar bar (Copiar replaceable, extra action), stacked when compact
 │       ├── value_list_card.dart   # Empty state, one value in large type, or a numbered list
 │       ├── export_button.dart     # "Exportar" menu (CSV/JSON/TXT) + saved/failed snack bar
-│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Lorem)
+│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Cartão, Lorem)
 │       ├── feature_header.dart    # Icon, title and description atop a page
-│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ pages (guideline 5)
+│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ and card pages (guideline 5)
 │       ├── responsive.dart        # Compact/expanded breakpoints + page padding helpers
 │       ├── two_pane_layout.dart   # Landscape layout: options + actions left, result right (page ≥ 880 px)
 │       ├── monospace.dart         # Monospace text style (passwords, cron, documents)
@@ -270,6 +280,18 @@ lib/
 │   └── presentation/
 │       ├── cnpj_page.dart         # Bloc wiring + export snack bar
 │       └── cnpj_options.dart      # Format, amount, head office, punctuation
+├── credit_card/
+│   ├── bloc/                      # CreditCardBloc, CreditCardEvent, CreditCardState
+│   │   ├── credit_card_bloc.dart
+│   │   ├── credit_card_event.dart
+│   │   └── credit_card_state.dart
+│   ├── data/
+│   │   ├── card_brand.dart        # Brands: BIN ranges, length, digit groups
+│   │   ├── credit_card_model.dart # Brand, digits, grouped formatting
+│   │   └── credit_card_repository.dart # generate()/generateMany() by brand, Luhn checkDigit()
+│   └── presentation/
+│       ├── credit_card_page.dart  # Bloc wiring + export snack bar
+│       └── credit_card_options.dart # Brand, amount, spacing
 ├── validator/
 │   ├── bloc/                      # ValidatorBloc, ValidatorEvent, ValidatorState
 │   │   ├── validator_bloc.dart
@@ -407,6 +429,7 @@ test/
 ├── uuid/                          # UuidRepository + UuidBloc tests
 ├── cpf/                           # CpfRepository (check digits, states, batches) + CpfBloc (incl. export) tests
 ├── cnpj/                          # CnpjRepository (numeric + alphanumeric) + CnpjBloc (incl. export) tests
+├── credit_card/                   # CreditCardRepository (Luhn, prefixes, lengths per brand) + CreditCardBloc (incl. export) tests
 ├── validator/                     # ValidatorRepository (every verdict, CSV/JSON input) + ValidatorBloc tests
 ├── lorem/                         # LoremRepository (unit/amount rules) + LoremBloc tests
 ├── password/                      # Generation, options, persisted history + PasswordBloc tests

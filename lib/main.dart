@@ -5,6 +5,8 @@ import 'cnpj/bloc/cnpj_bloc.dart';
 import 'cnpj/data/cnpj_repository.dart';
 import 'cpf/bloc/cpf_bloc.dart';
 import 'cpf/data/cpf_repository.dart';
+import 'credit_card/bloc/credit_card_bloc.dart';
+import 'credit_card/data/credit_card_repository.dart';
 import 'cron/bloc/cron_bloc.dart';
 import 'cron/data/cron_repository.dart';
 import 'home/presentation/home_page.dart';
@@ -41,6 +43,7 @@ class MyApp extends StatelessWidget {
         RepositoryProvider(create: (_) => UuidRepository()),
         RepositoryProvider(create: (_) => CpfRepository()),
         RepositoryProvider(create: (_) => CnpjRepository()),
+        RepositoryProvider(create: (_) => CreditCardRepository()),
         RepositoryProvider(create: (_) => LoremRepository()),
         RepositoryProvider(create: (_) => PasswordRepository()),
         RepositoryProvider(create: (_) => PasswordHistoryRepository()),
@@ -73,6 +76,12 @@ class MyApp extends StatelessWidget {
           BlocProvider(
             create: (context) =>
                 ValidatorBloc(context.read<ValidatorRepository>()),
+          ),
+          BlocProvider(
+            create: (context) => CreditCardBloc(
+              context.read<CreditCardRepository>(),
+              context.read<ListExportRepository>(),
+            ),
           ),
           BlocProvider(
             create: (context) => LoremBloc(context.read<LoremRepository>()),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../cnpj/presentation/cnpj_page.dart';
 import '../../cpf/presentation/cpf_page.dart';
+import '../../credit_card/presentation/credit_card_page.dart';
 import '../../cron/presentation/cron_page.dart';
 import '../../image_generator/presentation/image_generator_page.dart';
 import '../../lorem/presentation/lorem_page.dart';
@@ -79,6 +80,12 @@ class _HomePageState extends State<HomePage> {
       ),
     ]),
     _Section('Outras ferramentas', [
+      _Tool(
+        icon: Icons.credit_card_outlined,
+        selectedIcon: Icons.credit_card,
+        label: 'Cartão',
+        page: CreditCardPage(),
+      ),
       _Tool(
         icon: Icons.article_outlined,
         selectedIcon: Icons.article,
@@ -178,10 +185,11 @@ class _HomePageState extends State<HomePage> {
         children: [
           SizedBox(
             width: 232,
-            // 48-pixel rows instead of the default 56, so every tool and
-            // section title fits a 1280×720 window without scrolling.
+            // 44-pixel rows (the smallest touch target Apple recommends)
+            // instead of the default 56, so every tool and section title
+            // fits a 1280×720 window without scrolling.
             child: NavigationDrawerTheme(
-              data: NavigationDrawerTheme.of(context).copyWith(tileHeight: 48),
+              data: NavigationDrawerTheme.of(context).copyWith(tileHeight: 44),
               // Same color as the page and no elevation: the panel reads as
               // part of the window, set apart only by the divider.
               child: NavigationDrawer(

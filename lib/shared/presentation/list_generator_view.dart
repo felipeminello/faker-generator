@@ -9,9 +9,9 @@ import 'test_data_notice.dart';
 import 'two_pane_layout.dart';
 import 'value_list_card.dart';
 
-/// Presentation widget shared by the generators that make lists (CPF, CNPJ):
-/// header, the test-data notice, the feature's [options], the values and the
-/// "Gerar / Copiar / Exportar / Limpar" actions.
+/// Presentation widget shared by the generators that make lists (CPF, CNPJ,
+/// card numbers): header, the test-data notice, the feature's [options], the
+/// values and the "Gerar / Copiar / Exportar / Limpar" actions.
 ///
 /// Like `GeneratorView` it holds no business logic: the page passes the
 /// values and receives the user's intent through callbacks. Generating
@@ -29,6 +29,7 @@ class ListGeneratorView extends StatefulWidget {
     required this.onGenerate,
     required this.onClear,
     required this.onExport,
+    this.notice = TestDataNotice.documentsText,
   });
 
   final String title;
@@ -50,6 +51,9 @@ class ListGeneratorView extends StatefulWidget {
   /// Saves the values in the picked format; `null` while there is nothing to
   /// save (or a save is under way).
   final ValueChanged<ExportFormat>? onExport;
+
+  /// What the numbers are for and what they are not, above the options.
+  final String notice;
 
   @override
   State<ListGeneratorView> createState() => _ListGeneratorViewState();
@@ -119,7 +123,7 @@ class _ListGeneratorViewState extends State<ListGeneratorView> {
             controls: [
               header,
               const SizedBox(height: 12),
-              const TestDataNotice(),
+              TestDataNotice(text: widget.notice),
               const SizedBox(height: 20),
               options,
             ],
@@ -145,7 +149,7 @@ class _ListGeneratorViewState extends State<ListGeneratorView> {
                         children: [
                           header,
                           const SizedBox(height: 12),
-                          const TestDataNotice(),
+                          TestDataNotice(text: widget.notice),
                           const SizedBox(height: 20),
                           options,
                           const SizedBox(height: 20),

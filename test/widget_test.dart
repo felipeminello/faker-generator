@@ -30,10 +30,10 @@ void main() {
   testWidgets('says on both document generators that the numbers are '
       'fictitious test data', (tester) async {
     await tester.pumpWidget(const MyApp());
-    expect(find.text(TestDataNotice.text), findsOneWidget);
+    expect(find.text(TestDataNotice.documentsText), findsOneWidget);
 
     await _open(tester, 'CNPJ');
-    expect(find.text(TestDataNotice.text), findsOneWidget);
+    expect(find.text(TestDataNotice.documentsText), findsOneWidget);
   });
 
   testWidgets('generating a UUID replaces the empty state', (tester) async {
@@ -612,6 +612,47 @@ void main() {
     expect(value.data, matches(RegExp('[A-Z]')));
   });
 
+  testWidgets('generates card numbers of the chosen brand', (tester) async {
+    final clipboard = _mockClipboard(tester);
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Cartão');
+
+    expect(find.text(TestDataNotice.cardsText), findsOneWidget);
+
+    await tester.tap(find.text('Visa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('American Express').last);
+    await tester.pumpAndSettle();
+    expect(find.text('15 dígitos, começa com 34 ou 37'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Quantidade de cartões'),
+      '3',
+    );
+    await _tapVisible(tester, find.text('Gerar'));
+    await tester.pumpAndSettle();
+
+    // Only the rows of the list: the "Com espaços" switch shows an example.
+    Finder rows(String pattern) => find.descendant(
+      of: find.byType(ListView),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Text && RegExp(pattern).hasMatch(widget.data ?? ''),
+      ),
+    );
+    expect(rows(r'^3[47]\d{2} \d{6} \d{5}$'), findsNWidgets(3));
+
+    await tester.tap(find.text('Copiar'));
+    await tester.pumpAndSettle();
+
+    expect(clipboard.single.split('\n'), hasLength(3));
+
+    await _tapVisible(tester, find.text('Com espaços'));
+    await tester.pumpAndSettle();
+
+    expect(rows(r'^3[47]\d{13}$'), findsNWidgets(3));
+  });
+
   testWidgets('exports the CPF list as CSV', (tester) async {
     final dialog = _FakeFilePicker();
     FilePickerPlatform.instance = dialog;
@@ -740,6 +781,7 @@ void main() {
       'UUID v4',
       'Cron',
       'Timestamp',
+      'Cartão',
       'Lorem',
       'Senha',
       'QR Code',
@@ -924,6 +966,7 @@ void main() {
         'UUID v4',
         'Cron',
         'Timestamp',
+        'Cartão',
         'Lorem',
         'Senha',
         'QR Code',
