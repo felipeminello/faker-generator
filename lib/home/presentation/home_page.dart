@@ -10,6 +10,7 @@ import '../../image_generator/presentation/image_generator_page.dart';
 import '../../lorem/presentation/lorem_page.dart';
 import '../../password/presentation/password_page.dart';
 import '../../qr_code/presentation/qr_code_page.dart';
+import '../../shared/presentation/alert_footer.dart';
 import '../../shared/presentation/responsive.dart';
 import '../../timestamp/presentation/timestamp_page.dart';
 import '../../uuid/presentation/uuid_page.dart';
@@ -127,7 +128,7 @@ class _HomePageState extends State<HomePage> {
     if (isCompact(context)) {
       return Scaffold(
         appBar: appBar,
-        body: SafeArea(child: page),
+        body: AlertFooter(child: SafeArea(child: page)),
         bottomNavigationBar: _AboveKeyboard(
           child: NavigationBar(
             // Any tool past the bar's own lights up "Mais".
@@ -172,7 +173,7 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: page),
+            Expanded(child: AlertFooter(child: page)),
           ],
         ),
       );
@@ -212,7 +213,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: page),
+          Expanded(child: AlertFooter(child: page)),
         ],
       ),
     );

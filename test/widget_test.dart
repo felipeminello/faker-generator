@@ -4,6 +4,7 @@ import 'package:file_picker_platform_interface/file_picker_platform_interface.da
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fake_generator/cpf/presentation/cpf_page.dart';
 import 'package:fake_generator/main.dart';
 import 'package:fake_generator/shared/presentation/test_data_notice.dart';
 import 'package:fake_generator/shared/presentation/two_pane_layout.dart';
@@ -378,7 +379,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '5 4 * * *');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'hora'));
+    await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'hora'));
     await tester.pumpAndSettle();
 
     final field = tester.widget<TextField>(find.byType(TextField));
@@ -581,7 +582,7 @@ void main() {
 
     expect(clipboard.single.split('\n'), hasLength(3));
 
-    await tester.tap(find.text('Com pontuação'));
+    await _tapVisible(tester, find.text('Com pontuação'));
     await tester.pumpAndSettle();
 
     expect(rows, findsNothing);
@@ -599,7 +600,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await _open(tester, 'CNPJ');
 
-    await tester.tap(find.text('Alfanumérico'));
+    await _tapVisible(tester, find.text('Alfanumérico'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gerar'));
     await tester.pumpAndSettle();
@@ -619,7 +620,7 @@ void main() {
 
     expect(find.text(TestDataNotice.cardsText), findsOneWidget);
 
-    await tester.tap(find.text('Visa'));
+    await _tapVisible(tester, find.text('Visa'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('American Express').last);
     await tester.pumpAndSettle();
@@ -772,6 +773,43 @@ void main() {
 
     expect(find.text('Nenhuma expressão ainda'), findsOneWidget);
   });
+
+  // Alerts show in a strip at the foot of the page, so the buttons stay
+  // usable while one is on screen. A one-line alert, shown the way every
+  // page shows them (from the page's context); the test font's wide glyphs
+  // would wrap the real messages on a phone.
+  for (final size in const [Size(393, 852), Size(800, 600), Size(1280, 720)]) {
+    testWidgets('shows alerts below the page, never over it, at '
+        '${size.width.toInt()}×${size.height.toInt()}', (tester) async {
+      _setSurface(size);
+      await tester.pumpWidget(const MyApp());
+
+      ScaffoldMessenger.of(
+        tester.element(find.byType(CpfPage)),
+      ).showSnackBar(const SnackBar(content: Text('Salvo')));
+      await tester.pumpAndSettle();
+
+      final alert = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final page = tester.getRect(find.byType(CpfPage));
+      expect(alert.top, greaterThanOrEqualTo(page.bottom));
+      expect(alert.left, greaterThanOrEqualTo(page.left));
+      expect(alert.right, lessThanOrEqualTo(page.right));
+      expect(alert.bottom, lessThanOrEqualTo(size.height));
+      if (find.byType(NavigationBar).evaluate().isNotEmpty) {
+        expect(
+          alert.bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),
+        );
+      }
+    });
+  }
 
   group('16:9 window', () {
     const tools = [

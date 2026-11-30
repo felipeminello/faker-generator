@@ -198,6 +198,13 @@ the header, the options and the actions on the left (360–480 pixels wide,
 the actions pinned at its foot), and the result on the right, filling the
 window's height. The whole is centered and at most 1440 pixels wide.
 
+Alerts (snack bars: "Copiado", "Imagem salva em…") never cover the page:
+every page sits on top of a 64-pixel strip (`lib/shared/presentation/alert_footer.dart`)
+where they show, floating, centered on the page and at most 640 pixels
+wide. The page has its own `ScaffoldMessenger`, so on desktop the alerts
+stay under the page and the side navigation keeps the window's full height;
+on phones the strip sits just above the bottom bar.
+
 | Tool | Left pane | Right pane |
 | --- | --- | --- |
 | CPF, CNPJ | notice + options | the list, as tall as the window |
@@ -244,6 +251,7 @@ lib/
 │       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ and card pages (guideline 5)
 │       ├── responsive.dart        # Compact/expanded breakpoints + page padding helpers
 │       ├── two_pane_layout.dart   # Landscape layout: options + actions left, result right (page ≥ 880 px)
+│       ├── alert_footer.dart      # Strip at the foot of every page where its snack bars show
 │       ├── monospace.dart         # Monospace text style (passwords, cron, documents)
 │       └── copy_to_clipboard.dart # Clipboard copy + confirmation snack bar
 ├── uuid/
