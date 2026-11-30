@@ -30,10 +30,7 @@ void main() {
       act: (bloc) => bloc
         ..add(const UuidRequested())
         ..add(const UuidCleared()),
-      expect: () => const [
-        UuidGenerated(UuidModel('uuid-0')),
-        UuidInitial(),
-      ],
+      expect: () => const [UuidGenerated(UuidModel('uuid-0')), UuidInitial()],
     );
   });
 }

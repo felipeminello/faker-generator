@@ -19,8 +19,10 @@ class GeneratedImageModel {
   /// Picks the colors and the pattern.
   final int seed;
 
-  /// Name the save dialog suggests: "imagem-1024x768.png".
-  String get fileName => 'imagem-${width}x$height.png';
+  /// Name the save dialog suggests for the [number]th download of the
+  /// session: "imagem-1024x768-1.png", "imagem-1024x768-2.png"…, so saving in
+  /// series never repeats a name.
+  String fileName(int number) => 'imagem-${width}x$height-$number.png';
 
   /// The same picture at another size.
   GeneratedImageModel resized(int width, int height) =>

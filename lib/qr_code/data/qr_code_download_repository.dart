@@ -32,11 +32,13 @@ class QrCodeDownloadRepository {
     required String fileName,
     required Uint8List bytes,
     required String mimeType,
+    String? initialDirectory,
   }) => FilePicker.saveFile(
     dialogTitle: 'Salvar QR Code',
     fileName: fileName,
     bytes: bytes,
     mimeType: mimeType,
+    initialDirectory: initialDirectory,
     type: FileType.image,
   );
 }

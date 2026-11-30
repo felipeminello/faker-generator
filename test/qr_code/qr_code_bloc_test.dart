@@ -26,6 +26,7 @@ class _FakeSaveDialog {
     required String fileName,
     required Uint8List bytes,
     required String mimeType,
+    String? initialDirectory,
   }) {
     saves.add((fileName: fileName, bytes: bytes, mimeType: mimeType));
     return answer();

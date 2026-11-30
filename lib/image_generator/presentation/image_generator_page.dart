@@ -21,7 +21,7 @@ class ImageGeneratorPage extends StatelessWidget {
           return ImageGeneratorView(
             width: state.width,
             height: state.height,
-            image: state.image,
+            fileName: state.suggestedFileName,
             preview: state.preview,
             saving: state.download == ExportStatus.saving,
             onWidthChanged: (width) => bloc.add(ImageWidthChanged(width)),

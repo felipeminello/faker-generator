@@ -531,11 +531,11 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(dialog.saved.single.fileName, 'imagem-800x600.png');
+    expect(dialog.saved.single.fileName, 'imagem-800x600-1.png');
     expect(dialog.saved.single.mimeType, 'image/png');
     expect(
       find.text(
-        'Imagem salva em ${Uri.file('/tmp/imagem-800x600.png').toFilePath()}',
+        'Imagem salva em ${Uri.file('/tmp/imagem-800x600-1.png').toFilePath()}',
       ),
       findsOneWidget,
     );

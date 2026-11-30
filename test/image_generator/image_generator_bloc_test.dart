@@ -23,15 +23,29 @@ class _FakeImageGeneratorRepository extends ImageGeneratorRepository {
 /// A save dialog the test answers: [saves] holds what was asked to be saved,
 /// and each save completes with what [answer] returns.
 class _FakeSaveDialog {
-  final saves = <({String fileName, Uint8List bytes, String mimeType})>[];
+  final saves =
+      <
+        ({
+          String fileName,
+          Uint8List bytes,
+          String mimeType,
+          String? initialDirectory,
+        })
+      >[];
   Future<Uri?> Function() answer = () async => Uri.file('/tmp/imagem.png');
 
   Future<Uri?> call({
     required String fileName,
     required Uint8List bytes,
     required String mimeType,
+    String? initialDirectory,
   }) {
-    saves.add((fileName: fileName, bytes: bytes, mimeType: mimeType));
+    saves.add((
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: mimeType,
+      initialDirectory: initialDirectory,
+    ));
     return answer();
   }
 }
@@ -142,7 +156,8 @@ void main() {
         ],
         verify: (_) {
           final save = dialog.saves.single;
-          expect(save.fileName, 'imagem-64x48.png');
+          expect(save.fileName, 'imagem-64x48-1.png');
+          expect(save.initialDirectory, isNull);
           expect(save.mimeType, 'image/png');
           final png = decodePng(save.bytes);
           expect([png.width, png.height, png.channels], [64, 48, 3]);
@@ -207,11 +222,74 @@ void main() {
           ..add(const ImageWidthChanged(32)),
         wait: const Duration(milliseconds: 500),
         verify: (bloc) {
-          expect(dialog.saves.single.fileName, 'imagem-16x16.png');
+          expect(dialog.saves.single.fileName, 'imagem-16x16-1.png');
           expect(bloc.state.width, 32);
           expect(bloc.state.download, ExportStatus.saved);
         },
       );
+
+      blocTest<ImageGeneratorBloc, ImageGeneratorState>(
+        'numbers the saves in series and reopens the last folder',
+        build: build,
+        setUp: () {
+          final answers = [
+            Uri.file('/home/qa/fotos/a.png'),
+            null,
+            Uri.file('/home/qa/outra/b.png'),
+            Uri.file('/home/qa/outra/c.png'),
+          ];
+          dialog.answer = () async => answers.removeAt(0);
+        },
+        seed: () => withImage(8, 8),
+        act: (bloc) async {
+          Future<void> download() async {
+            bloc.add(const ImageDownloadRequested());
+            await bloc.stream.firstWhere(
+              (state) => state.download != ExportStatus.saving,
+            );
+          }
+
+          await download();
+          await download(); // cancelled: does not count
+          bloc.add(const ImageRequested());
+          await download();
+          bloc
+            ..add(const ImageSizeSelected(4, 2))
+            ..add(const ImageCleared())
+            ..add(const ImageRequested());
+          await download();
+        },
+        wait: const Duration(milliseconds: 500),
+        verify: (bloc) {
+          expect(dialog.saves.map((save) => save.fileName), [
+            'imagem-8x8-1.png',
+            'imagem-8x8-2.png',
+            'imagem-8x8-2.png',
+            'imagem-4x2-3.png',
+          ]);
+          expect(dialog.saves.map((save) => save.initialDirectory), [
+            null,
+            Uri.file('/home/qa/fotos').toFilePath(),
+            Uri.file('/home/qa/fotos').toFilePath(),
+            Uri.file('/home/qa/outra').toFilePath(),
+          ]);
+          expect(bloc.state.downloadCount, 3);
+          expect(bloc.state.suggestedFileName, 'imagem-4x2-4.png');
+        },
+      );
+
+      test('only remembers folders, not content URIs', () {
+        expect(
+          ImageDownloadRepository.directoryOf(Uri.file('/tmp/x/imagem.png')),
+          Uri.file('/tmp/x').toFilePath(),
+        );
+        expect(
+          ImageDownloadRepository.directoryOf(
+            Uri.parse('content://downloads/imagem.png'),
+          ),
+          isNull,
+        );
+      });
     });
   });
 }

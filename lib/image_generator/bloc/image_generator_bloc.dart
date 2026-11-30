@@ -60,7 +60,8 @@ class ImageGeneratorBloc
   }
 
   /// Saves the image that is on screen when the user asks, even if the size
-  /// changes while the dialog is open.
+  /// changes while the dialog is open. The name is numbered after the saves
+  /// so far, and the dialog opens in the folder of the last one.
   Future<void> _onDownloadRequested(
     ImageDownloadRequested event,
     Emitter<ImageGeneratorState> emit,
@@ -70,7 +71,11 @@ class ImageGeneratorBloc
 
     emit(state.withDownload(ExportStatus.saving));
     try {
-      final savedTo = await _downloads.save(image);
+      final savedTo = await _downloads.save(
+        image,
+        fileName: state.suggestedFileName!,
+        directory: state.lastDirectory,
+      );
       emit(
         savedTo == null
             ? state.withDownload(ExportStatus.cancelled)
@@ -94,5 +99,7 @@ class ImageGeneratorBloc
     preview: image == null ? null : _repository.preview(image),
     download: state.download,
     savedTo: state.savedTo,
+    downloadCount: state.downloadCount,
+    lastDirectory: state.lastDirectory,
   );
 }

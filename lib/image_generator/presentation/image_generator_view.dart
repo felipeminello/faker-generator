@@ -8,7 +8,6 @@ import '../../shared/presentation/feature_header.dart';
 import '../../shared/presentation/generator_actions.dart';
 import '../../shared/presentation/responsive.dart';
 import '../../shared/presentation/two_pane_layout.dart';
-import '../data/generated_image_model.dart';
 import '../data/image_size.dart';
 
 /// Presentation widget for the image generator.
@@ -21,7 +20,7 @@ class ImageGeneratorView extends StatelessWidget {
     super.key,
     required this.width,
     required this.height,
-    required this.image,
+    required this.fileName,
     required this.preview,
     required this.saving,
     required this.onWidthChanged,
@@ -36,10 +35,10 @@ class ImageGeneratorView extends StatelessWidget {
   final int width;
   final int height;
 
-  /// The generated picture, if any.
-  final GeneratedImageModel? image;
+  /// Name the next download will suggest; `null` while there is no picture.
+  final String? fileName;
 
-  /// [image] as a small PNG.
+  /// The generated picture as a small PNG.
   final Uint8List? preview;
 
   /// Whether the picture is being rendered or saved.
@@ -74,7 +73,7 @@ class ImageGeneratorView extends StatelessWidget {
       onSizeSelected: onSizeSelected,
     );
     final actions = GeneratorActions(
-      value: image?.fileName,
+      value: fileName,
       onGenerate: onGenerate,
       onClear: onClear,
       regenerateLabel: 'Gerar outra',

@@ -17,10 +17,11 @@ void main() {
       expect(first.seed, isNot(second.seed));
     });
 
-    test('names the file after the size', () {
+    test('names the file after the size and the download number', () {
       const image = GeneratedImageModel(width: 1920, height: 1080, seed: 1);
 
-      expect(image.fileName, 'imagem-1920x1080.png');
+      expect(image.fileName(1), 'imagem-1920x1080-1.png');
+      expect(image.fileName(12), 'imagem-1920x1080-12.png');
     });
 
     test('renders the PNG at full size, in RGB', () {

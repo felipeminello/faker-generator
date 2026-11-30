@@ -37,10 +37,12 @@ class ListExportRepository {
     required String fileName,
     required Uint8List bytes,
     required String mimeType,
+    String? initialDirectory,
   }) => FilePicker.saveFile(
     dialogTitle: 'Exportar lista',
     fileName: fileName,
     bytes: bytes,
     mimeType: mimeType,
+    initialDirectory: initialDirectory,
   );
 }

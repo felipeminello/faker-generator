@@ -18,8 +18,7 @@ class UuidGenerated extends UuidState {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is UuidGenerated && other.uuid == uuid);
+      identical(this, other) || (other is UuidGenerated && other.uuid == uuid);
 
   @override
   int get hashCode => uuid.hashCode;

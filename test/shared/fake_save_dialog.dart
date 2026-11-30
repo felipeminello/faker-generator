@@ -14,6 +14,7 @@ class FakeSaveDialog {
     required String fileName,
     required Uint8List bytes,
     required String mimeType,
+    String? initialDirectory,
   }) async {
     saved.add((
       fileName: fileName,
