@@ -18,7 +18,7 @@ Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 
 The tools are grouped as **CPF e CNPJ** (CPF, CNPJ, Validar),
 **Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Cartão,
-Lorem, Senha, QR Code, Imagem).
+Lorem, Senha, QR Code, Imagem, Vídeo).
 
 - **CPF** — valid Cadastro de Pessoa Física numbers (`Random.secure()`),
   formatted `XXX.XXX.XXX-XX` or as 11 bare digits (**Com pontuação**). Generate
@@ -175,8 +175,38 @@ Lorem, Senha, QR Code, Imagem).
   is rendered in another isolate (`Isolate.run`), since 4096×4096 takes
   seconds; PNG encoding is shared with the QR Code (`lib/shared/data/png.dart`).
 
+- **Vídeo** — animated psychedelic test videos (uploads, players,
+  conversions). Pick the **Proporção** — 16:9 (1920×1080), 9:16 (1080×1920),
+  4:5 (1080×1350), 1:1 (1080×1080), 4:3 (1440×1080) or 21:9 (2560×1080) —, the
+  **Duração** (1 to 60 seconds, 5 by default) and the **Formato** (MOV or
+  AVI). Before generating, the page shows how long it should take and how big
+  the file should be (the typical size and the range 80% of videos fall in,
+  since busier pictures take more bytes). **Gerar** renders the video with a
+  live preview and a progress bar (**Cancelar** stops it); then it plays in
+  the app (play/pause, seek, on repeat) and **Download** saves it, named
+  `video-<largura>x<altura>-<n>.<mov|avi>` and opening the dialog in the folder
+  of the last save, as images do. Switching MOV/AVI repacks the video on
+  screen without rendering it again.
+
+  Each frame is the image generator's `PsychedelicRecipe` moved along by a
+  `PsychedelicFrame` (turn, breathing swirl, drifting center, flowing waves,
+  spreading rings, cycling colors) that `PsychedelicMotion` draws from the
+  same seed; every movement goes round a whole number of times, so the video
+  loops without a jump. A timecode (`mm:ss.ff`) is drawn at the bottom left.
+  Frames are rendered at half resolution and scaled up (the picture is all
+  smooth gradients, and rendering is most of the cost), in parallel isolates
+  (one per core but one), encoded by a pure-Dart baseline JPEG encoder
+  (`lib/shared/data/jpeg.dart`, 4:2:0, quality 75) and packed at 30 fps as
+  Motion JPEG in a QuickTime (`.mov`) or AVI container
+  (`video_container.dart`). H.264/MP4 would need a native encoder per
+  platform, so it is not offered. The whole file stays in memory while the app
+  is open, which is why the length is capped at a minute. The time estimate
+  starts from a calibrated speed per core and is corrected by the speed each
+  generation measures; the size estimate comes from the bits per pixel of 40
+  random pictures (0.8 typical, 0.47–1.2 for 80% of them).
+
 Each generator has an empty state, **Gerar / Gerar novo**, **Copiar** (or
-**Download**, for QR Codes and images; plus **Exportar**, for CPFs and CNPJs), and
+**Download**, for QR Codes, images and videos; plus **Exportar**, for CPFs and CNPJs), and
 **Limpar** actions. On the CPF and CNPJ pages, generating scrolls the list
 into view.
 
@@ -214,6 +244,7 @@ on phones the strip sits just above the bottom bar.
 | Timestamp | clock + input + time zone | the formats (Unix and dates side by side from 760 pixels) or the examples |
 | Lorem | options | the text, scrolling inside its card, with the counts under it |
 | QR Code, Imagem | text or size options | the preview, as large as the pane allows (QR Code up to 560 pixels, image up to 720) |
+| Vídeo | options, with the estimate pinned above the actions | the player (or the progress), as large as the pane allows, with its controls under it |
 
 Four buttons (CPF and CNPJ: Gerar, Copiar, Exportar, Limpar) do not fit one
 row of the narrow left pane, so `GeneratorActions` stacks them there as on a
@@ -238,6 +269,7 @@ lib/
 │   │   ├── portuguese_dates.dart  # Month and weekday names, twoDigits (cron, timestamp)
 │   │   ├── save_file.dart         # SaveFile: the "save as" dialog, replaceable in tests
 │   │   ├── png.dart               # PNG encoder (pure Dart: zlib + CRC32, Sub filter), grayscale or RGB
+│   │   ├── jpeg.dart              # Baseline JPEG encoder (pure Dart: 4:2:0, AAN DCT, Annex K tables)
 │   │   ├── export_format.dart     # CSV / JSON / TXT encoding of a list
 │   │   └── list_export_repository.dart # Saves a list via file_picker's "save as" + ExportStatus
 │   └── presentation/
@@ -367,6 +399,28 @@ lib/
 │   └── presentation/
 │       ├── image_generator_page.dart # Bloc wiring + download snack bar
 │       └── image_generator_view.dart # Size fields, common sizes, preview
+├── video_generator/
+│   ├── bloc/                      # VideoGeneratorBloc (generation, playback clock, download), events, state
+│   │   ├── video_generator_bloc.dart
+│   │   ├── video_generator_event.dart
+│   │   └── video_generator_state.dart
+│   ├── data/
+│   │   ├── video_aspect.dart      # The six proportions and their sizes
+│   │   ├── video_format.dart      # MOV / AVI: extension and MIME type
+│   │   ├── video_spec.dart        # What to generate (size, seconds, format, seed); 1..60 s, 30 fps, JPEG quality
+│   │   ├── psychedelic_motion.dart # How the picture moves, from the seed; loops seamlessly
+│   │   ├── timecode.dart          # "mm:ss.ff" and its 5×7 dot font, drawn on the frame
+│   │   ├── video_frame_renderer.dart # Frame → half-size render, bilinear scale-up, timecode, JPEG
+│   │   ├── video_container.dart   # Packs JPEG frames as Motion JPEG in MOV (QuickTime) or AVI (RIFF)
+│   │   ├── generated_video_model.dart # The finished file + where each frame is, file name
+│   │   ├── video_estimate.dart    # Time and size estimates; "≈ 3 s", "12,3 MB"
+│   │   ├── video_generator_repository.dart # newSpec(), generate() in parallel isolates, repack()
+│   │   └── video_download_repository.dart # Saves the file via file_picker's "save as"
+│   └── presentation/
+│       ├── video_generator_page.dart # Bloc wiring, snack bars; pauses the video when left
+│       ├── video_generator_view.dart # Proportion, duration, format, estimate, actions
+│       ├── video_player_view.dart # Frame, progress or play/seek controls, caption
+│       └── video_frame_image.dart # Decodes and shows one JPEG frame at a time, dropping late ones
 └── cron/
     ├── bloc/                      # CronBloc, CronEvent, CronState
     │   ├── cron_bloc.dart
@@ -433,7 +487,7 @@ VALIDACAO_130.md                   # Checklist for the 1.3.0 demo video App Revi
 
 test/
 ├── widget_test.dart               # App shell (panel, rail, bottom bar + Mais), every page, export, phone-sized layout
-├── shared/                        # Export formats, ListExportRepository, PNG encoder; fake_save_dialog.dart + png_decoder.dart helpers
+├── shared/                        # Export formats, ListExportRepository, PNG and JPEG encoders; fake_save_dialog.dart + png_decoder.dart helpers
 ├── uuid/                          # UuidRepository + UuidBloc tests
 ├── cpf/                           # CpfRepository (check digits, states, batches) + CpfBloc (incl. export) tests
 ├── cnpj/                          # CnpjRepository (numeric + alphanumeric) + CnpjBloc (incl. export) tests
@@ -444,7 +498,8 @@ test/
 ├── cron/                          # Parser + next runs, descriptions, random, CronBloc tests
 ├── timestamp/                     # Every input format, every output, errors, ISO weeks + TimestampBloc (clock) tests
 ├── qr_code/                       # Encoding, level limits, samples, PNG output, QrCodeBloc (incl. download) tests
-└── image_generator/               # Recipe (deterministic, colorful, resolution-free), previews, ImageGeneratorBloc (incl. download) tests
+├── image_generator/               # Recipe (deterministic, colorful, resolution-free), previews, ImageGeneratorBloc (incl. download) tests
+└── video_generator/               # Motion (seamless loop), timecode, scaling, MOV/AVI containers, estimates, isolate rendering + cancel, VideoGeneratorBloc (generation, playback, download) tests; video_test_helpers.dart
 
 android/  ios/  linux/  macos/  windows/    # platform runners
 ```

@@ -22,6 +22,7 @@ class GeneratorActions extends StatelessWidget {
     required this.onClear,
     this.generateLabel = 'Gerar',
     this.regenerateLabel = 'Gerar novo',
+    this.generateIcon = Icons.refresh,
     this.onCopied,
     this.secondaryAction,
     this.extraAction,
@@ -39,6 +40,10 @@ class GeneratorActions extends StatelessWidget {
   /// Label for the generate button once there is a value on screen.
   final String regenerateLabel;
 
+  /// Icon of the generate button (the video page turns it into a stop
+  /// button while it renders).
+  final IconData generateIcon;
+
   /// Called when the user copies [value] with the copy button.
   final VoidCallback? onCopied;
 
@@ -54,7 +59,7 @@ class GeneratorActions extends StatelessWidget {
 
     final generate = FilledButton.icon(
       onPressed: onGenerate,
-      icon: const Icon(Icons.refresh),
+      icon: Icon(generateIcon),
       label: Text(hasValue ? regenerateLabel : generateLabel),
     );
     final secondary = secondaryAction;

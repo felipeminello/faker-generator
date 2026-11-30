@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
@@ -37,8 +36,7 @@ class ImageDownloadRepository {
 
   /// The folder a file was saved in, to open the next dialog there; `null`
   /// when [savedTo] is not a path (Android answers with a `content:` URI).
-  static String? directoryOf(Uri savedTo) =>
-      savedTo.scheme == 'file' ? File.fromUri(savedTo).parent.path : null;
+  static String? directoryOf(Uri savedTo) => folderOf(savedTo);
 
   /// Big images take seconds to draw; off the UI isolate the page keeps
   /// responding meanwhile.

@@ -28,6 +28,9 @@ import 'uuid/bloc/uuid_bloc.dart';
 import 'uuid/data/uuid_repository.dart';
 import 'validator/bloc/validator_bloc.dart';
 import 'validator/data/validator_repository.dart';
+import 'video_generator/bloc/video_generator_bloc.dart';
+import 'video_generator/data/video_download_repository.dart';
+import 'video_generator/data/video_generator_repository.dart';
 
 void main() {
   runApp(const MyApp());
@@ -53,6 +56,8 @@ class MyApp extends StatelessWidget {
         RepositoryProvider(create: (_) => QrCodeDownloadRepository()),
         RepositoryProvider(create: (_) => ImageGeneratorRepository()),
         RepositoryProvider(create: (_) => ImageDownloadRepository()),
+        RepositoryProvider(create: (_) => VideoGeneratorRepository()),
+        RepositoryProvider(create: (_) => VideoDownloadRepository()),
         RepositoryProvider(create: (_) => ListExportRepository()),
         RepositoryProvider(create: (_) => const ValidatorRepository()),
       ],
@@ -109,6 +114,12 @@ class MyApp extends StatelessWidget {
             create: (context) => ImageGeneratorBloc(
               context.read<ImageGeneratorRepository>(),
               context.read<ImageDownloadRepository>(),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => VideoGeneratorBloc(
+              context.read<VideoGeneratorRepository>(),
+              context.read<VideoDownloadRepository>(),
             ),
           ),
         ],

@@ -542,6 +542,93 @@ void main() {
     );
   });
 
+  testWidgets('generates a video, plays it and downloads it', (tester) async {
+    final dialog = _FakeFilePicker();
+    FilePickerPlatform.instance = dialog;
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Vídeo');
+
+    expect(find.text('Nenhum vídeo ainda'), findsOneWidget);
+    expect(find.text('Tempo para gerar'), findsOneWidget);
+    expect(find.text('Tamanho do arquivo'), findsOneWidget);
+    expect(_fieldText(tester, 'Duração (segundos)'), '5');
+    expect(find.text('1920 × 1080 · 5 s · 30 fps · MOV'), findsOneWidget);
+
+    final estimate = _estimatedSize(tester);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Duração (segundos)'),
+      '1',
+    );
+    await _tapVisible(tester, find.text('1:1 (1080×1080)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1080 × 1080 · 1 s · 30 fps · MOV'), findsOneWidget);
+    expect(_estimatedSize(tester), isNot(estimate));
+
+    await _tapVisible(tester, find.text('Gerar'));
+    await tester.pump();
+
+    expect(find.text('Cancelar'), findsOneWidget);
+    expect(find.textContaining('Gerando…'), findsOneWidget);
+
+    await _waitFor(tester, find.text('Gerar outro'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.bySemanticsLabel('Vídeo psicodélico de 1080×1080 pixels, 1 s'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('1080 × 1080 · 1 s · 30 fps · MOV · '),
+      findsOneWidget,
+    );
+    expect(find.text('00:00 / 00:01'), findsOneWidget);
+
+    await _tapVisible(tester, find.byTooltip('Reproduzir'));
+    await tester.pump();
+    expect(find.byTooltip('Pausar'), findsOneWidget);
+    await tester.tap(find.byTooltip('Pausar'));
+    await tester.pump();
+    expect(find.byTooltip('Reproduzir'), findsOneWidget);
+
+    await _tapVisible(tester, find.widgetWithText(OutlinedButton, 'Download'));
+    await tester.pumpAndSettle();
+
+    expect(dialog.saved.single.fileName, 'video-1080x1080-1.mov');
+    expect(dialog.saved.single.mimeType, 'video/quicktime');
+    expect(
+      find.text(
+        'Vídeo salvo em ${Uri.file('/tmp/video-1080x1080-1.mov').toFilePath()}',
+      ),
+      findsOneWidget,
+    );
+
+    // The same video in the other format, without rendering it again.
+    await _tapVisible(tester, find.text('AVI'));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.widgetWithText(OutlinedButton, 'Download'));
+    await tester.pumpAndSettle();
+
+    expect(dialog.saved.last.fileName, 'video-1080x1080-2.avi');
+    expect(dialog.saved.last.mimeType, 'video/x-msvideo');
+    expect(String.fromCharCodes(dialog.saved.last.bytes.sublist(0, 4)), 'RIFF');
+  });
+
+  testWidgets('cancels a video while it renders', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Vídeo');
+
+    await _tapVisible(tester, find.text('Gerar'));
+    await tester.pump();
+    await _tapVisible(tester, find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gerar'), findsOneWidget);
+    expect(find.textContaining('Gerando…'), findsNothing);
+    expect(find.text('Nenhum vídeo ainda'), findsOneWidget);
+    await _settleIsolates(tester);
+  });
+
   testWidgets('navigates between generator features', (tester) async {
     await tester.pumpWidget(const MyApp());
 
@@ -824,6 +911,7 @@ void main() {
       'Senha',
       'QR Code',
       'Imagem',
+      'Vídeo',
     ];
 
     for (final size in const [Size(1280, 720), Size(1920, 1080)]) {
@@ -835,6 +923,9 @@ void main() {
         for (final tool in tools) {
           await _openInPanel(tester, tool);
           expect(find.byType(TwoPaneLayout), findsOneWidget, reason: tool);
+          // The video renders in isolates, which need real time: its page
+          // is laid out while rendering in its own tests.
+          if (tool == 'Vídeo') continue;
           await tester.tap(
             find.text(switch (tool) {
               'Validar' => 'Ver exemplo',
@@ -848,6 +939,35 @@ void main() {
         }
       });
     }
+
+    testWidgets('shows the video beside the options while it renders and '
+        'when it is done', (tester) async {
+      _setSurface(const Size(1280, 720));
+      await tester.pumpWidget(const MyApp());
+      await _openInPanel(tester, 'Vídeo');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Duração (segundos)'),
+        '1',
+      );
+      await tester.tap(find.text('Gerar'));
+      // pumpAndSettle rethrows the overflow assertion, so passing it means
+      // the page fits.
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Gerando…'), findsOneWidget);
+
+      await _waitFor(tester, find.text('Gerar outro'));
+      await tester.pumpAndSettle();
+
+      final options = tester.getRect(find.text('Proporção'));
+      final player = tester.getRect(
+        find.bySemanticsLabel('Vídeo psicodélico de 1920×1080 pixels, 1 s'),
+      );
+      expect(player.left, greaterThan(options.right));
+      // As wide as the result pane: the rest of the window beside the
+      // options.
+      expect(player.right, closeTo(1280 - 24, 1));
+      expect(find.byTooltip('Reproduzir'), findsOneWidget);
+    });
 
     testWidgets('lists every tool in the side panel without scrolling', (
       tester,
@@ -983,6 +1103,7 @@ void main() {
         'Lorem',
         'QR Code',
         'Imagem',
+        'Vídeo',
       ]) {
         await _openOnPhone(tester, tool);
         final field = find.byType(TextField).first;
@@ -1009,8 +1130,12 @@ void main() {
         'Senha',
         'QR Code',
         'Imagem',
+        'Vídeo',
       ]) {
         await _openOnPhone(tester, tool);
+        // The video renders in isolates, which need real time: its pages
+        // are laid out while rendering in their own tests below.
+        if (tool == 'Vídeo') continue;
         await tester.tap(
           find.text(switch (tool) {
             'Validar' => 'Ver exemplo',
@@ -1022,6 +1147,20 @@ void main() {
         // pumpAndSettle rethrows the overflow assertion raised by a Row or
         // Column that does not fit, so reaching here means the page fits.
       }
+    });
+
+    testWidgets('lays out the video page while it renders', (tester) async {
+      await tester.pumpWidget(const MyApp());
+      await _openOnPhone(tester, 'Vídeo');
+
+      await tester.tap(find.text('Gerar'));
+      // pumpAndSettle rethrows the overflow assertion, as above.
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Gerando…'), findsOneWidget);
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      await _settleIsolates(tester);
     });
 
     testWidgets('the generate button keeps a single-line label', (
@@ -1103,6 +1242,39 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
   await tester.tap(finder);
 }
+
+/// Lets real time pass, a pump at a time, until [finder] finds something:
+/// a video renders in isolates, which only run in real time, and their
+/// results are then delivered in the test's fake time by a pump.
+Future<void> _waitFor(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 90),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!tester.any(finder)) {
+    if (DateTime.now().isAfter(deadline)) fail('Timed out waiting for $finder');
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
+}
+
+/// Gives isolates of a cancelled video the real time they need to start,
+/// so they are stopped as soon as they do instead of rendering on.
+Future<void> _settleIsolates(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
+}
+
+/// The estimated size shown on the video page.
+String _estimatedSize(WidgetTester tester) =>
+    tester.widget<Text>(find.textContaining(RegExp(r'^≈ [\d,]+ MB$'))).data!;
 
 /// The text in the [TextField] labelled [label].
 String _fieldText(WidgetTester tester, String label) => tester

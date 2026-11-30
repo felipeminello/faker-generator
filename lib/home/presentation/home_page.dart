@@ -15,6 +15,7 @@ import '../../shared/presentation/responsive.dart';
 import '../../timestamp/presentation/timestamp_page.dart';
 import '../../uuid/presentation/uuid_page.dart';
 import '../../validator/presentation/validator_page.dart';
+import '../../video_generator/presentation/video_generator_page.dart';
 
 /// Name shown in the app bar.
 const appTitle = 'Fake Generator';
@@ -110,6 +111,12 @@ class _HomePageState extends State<HomePage> {
         selectedIcon: Icons.palette,
         label: 'Imagem',
         page: ImageGeneratorPage(),
+      ),
+      _Tool(
+        icon: Icons.movie_outlined,
+        selectedIcon: Icons.movie,
+        label: 'Vídeo',
+        page: VideoGeneratorPage(),
       ),
     ]),
   ];
@@ -309,8 +316,12 @@ class _SectionTitle extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(28, 16, 16, 8),
+      // One line, whatever the font: a title that wrapped would push the
+      // last tools of the side panel out of a 1280×720 window.
       child: Text(
         title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: theme.textTheme.titleSmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),

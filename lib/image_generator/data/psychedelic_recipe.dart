@@ -19,6 +19,10 @@ import 'dart:typed_data';
 /// Coordinates are measured against the longer side of the image, so the
 /// picture does not depend on the resolution: a small preview and the
 /// full-size PNG show the same thing.
+///
+/// A [PsychedelicFrame] moves the picture along (turning, drifting, flowing
+/// and cycling colors), which is how the video generator animates it; the
+/// [PsychedelicFrame.still] default leaves every pixel as it was.
 class PsychedelicRecipe {
   PsychedelicRecipe._({
     required this.swirlCenterX,
@@ -115,29 +119,49 @@ class PsychedelicRecipe {
   final List<double> colorFrequencies;
   final List<double> colorPhases;
 
-  /// The picture as RGB bytes, row-major, [width]×[height] pixels.
-  Uint8List renderRgb(int width, int height) {
+  /// The picture as RGB bytes, row-major, [width]×[height] pixels, moved
+  /// along by [frame].
+  Uint8List renderRgb(
+    int width,
+    int height, {
+    PsychedelicFrame frame = PsychedelicFrame.still,
+  }) {
     final pixels = Uint8List(width * height * 3);
     final side = max(width, height).toDouble();
     final slice = slices == 0 ? 0.0 : 2 * pi / slices;
     final waveCos = [for (final wave in waves) cos(wave.direction)];
     final waveSin = [for (final wave in waves) sin(wave.direction)];
-    final w0 = waves[0], w1 = waves[1], w2 = waves[2];
-    final [p0, p1, p2, p3] = warpPhases;
+    final [w0, w1, w2] = [
+      for (var i = 0; i < 3; i++)
+        (
+          frequency: waves[i].frequency,
+          phase: waves[i].phase + frame.wavePhases[i],
+        ),
+    ];
+    final [p0, p1, p2, p3] = [
+      for (var i = 0; i < 4; i++) warpPhases[i] + frame.warpPhases[i],
+    ];
     final [fr, fg, fb] = colorFrequencies;
-    final [dr, dg, db] = colorPhases;
+    final [dr, dg, db] = [
+      for (final phase in colorPhases) phase + frame.colorShift,
+    ];
+    final centerX = swirlCenterX + frame.centerX;
+    final centerY = swirlCenterY + frame.centerY;
+    final swirl = this.swirl * frame.swirl;
+    final ringPhase = this.ringPhase + frame.ringPhase;
+    final turn = frame.turn;
     const tau = 2 * pi;
 
     var offset = 0;
     for (var y = 0; y < height; y++) {
       // The longer side runs from -1 to 1, the shorter one proportionally.
-      final v = ((y + 0.5) * 2 - height) / side - swirlCenterY;
+      final v = ((y + 0.5) * 2 - height) / side - centerY;
       for (var x = 0; x < width; x++) {
-        final u = ((x + 0.5) * 2 - width) / side - swirlCenterX;
+        final u = ((x + 0.5) * 2 - width) / side - centerX;
 
         // 1. Swirl, and 2. kaleidoscope, in polar coordinates.
         final radius = sqrt(u * u + v * v);
-        var theta = atan2(v, u) + swirl * radius;
+        var theta = atan2(v, u) + swirl * radius + turn;
         if (slices > 0) {
           theta %= slice;
           if (theta > slice / 2) theta = slice - theta;
@@ -170,4 +194,49 @@ class PsychedelicRecipe {
 
   /// -1..1 → 0..255.
   static int _channel(double cosine) => (127.5 + 127.5 * cosine).round();
+}
+
+/// How far one frame of an animation has moved a [PsychedelicRecipe] from
+/// its still picture. Angles and phases are in radians.
+class PsychedelicFrame {
+  const PsychedelicFrame({
+    this.turn = 0,
+    this.swirl = 1,
+    this.centerX = 0,
+    this.centerY = 0,
+    this.warpPhases = const [0, 0, 0, 0],
+    this.wavePhases = const [0, 0, 0],
+    this.ringPhase = 0,
+    this.colorShift = 0,
+  });
+
+  /// The picture as generated: nothing moved.
+  static const still = PsychedelicFrame();
+
+  /// Turns the whole picture around the swirl center.
+  final double turn;
+
+  /// Multiplies the swirl, so the spiral tightens and loosens.
+  final double swirl;
+
+  /// Moves the swirl center, in the same units as the coordinates (the
+  /// longer side runs from -1 to 1).
+  final double centerX;
+  final double centerY;
+
+  /// Added to the phases of the four domain-warp waves, which makes the
+  /// shapes melt.
+  final List<double> warpPhases;
+
+  /// Added to the phases of the three plane waves, which makes them flow.
+  final List<double> wavePhases;
+
+  /// Added to the phase of the circular wave: decreasing, the rings spread
+  /// out from their center.
+  final double ringPhase;
+
+  /// Added to the phase of every channel of the palette, which cycles the
+  /// colors: a whole unit goes once around the palette and back to the
+  /// same picture.
+  final double colorShift;
 }

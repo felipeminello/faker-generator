@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 /// Asks the user where to save [bytes] and writes them there; resolves to
@@ -13,3 +14,9 @@ typedef SaveFile =
       required String mimeType,
       String? initialDirectory,
     });
+
+/// The folder a file was saved in, to open the next save dialog there;
+/// `null` when [savedTo] is not a path (Android answers with a `content:`
+/// URI).
+String? folderOf(Uri savedTo) =>
+    savedTo.scheme == 'file' ? File.fromUri(savedTo).parent.path : null;

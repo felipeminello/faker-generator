@@ -11,6 +11,7 @@ class CountField extends StatefulWidget {
     required this.min,
     required this.max,
     required this.onChanged,
+    this.enabled = true,
   });
 
   /// Field label, such as "Quantidade de CPFs".
@@ -22,6 +23,9 @@ class CountField extends StatefulWidget {
 
   /// Receives what is typed as is; the Bloc clamps it to [min]..[max].
   final ValueChanged<int> onChanged;
+
+  /// Whether the amount can be changed right now.
+  final bool enabled;
 
   @override
   State<CountField> createState() => _CountFieldState();
@@ -62,6 +66,7 @@ class _CountFieldState extends State<CountField> {
         Expanded(
           child: TextField(
             controller: _controller,
+            enabled: widget.enabled,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
@@ -78,13 +83,17 @@ class _CountFieldState extends State<CountField> {
         ),
         const SizedBox(width: 8),
         IconButton.outlined(
-          onPressed: widget.count > widget.min ? () => _step(-1) : null,
+          onPressed: widget.enabled && widget.count > widget.min
+              ? () => _step(-1)
+              : null,
           tooltip: 'Diminuir',
           icon: const Icon(Icons.remove),
         ),
         const SizedBox(width: 8),
         IconButton.outlined(
-          onPressed: widget.count < widget.max ? () => _step(1) : null,
+          onPressed: widget.enabled && widget.count < widget.max
+              ? () => _step(1)
+              : null,
           tooltip: 'Aumentar',
           icon: const Icon(Icons.add),
         ),
