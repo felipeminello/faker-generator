@@ -178,14 +178,14 @@ Lorem, Senha, QR Code, Imagem, Vídeo).
 - **Vídeo** — animated psychedelic test videos (uploads, players,
   conversions). Pick the **Proporção** — 16:9 (1920×1080), 9:16 (1080×1920),
   4:5 (1080×1350), 1:1 (1080×1080), 4:3 (1440×1080) or 21:9 (2560×1080) —, the
-  **Duração** (1 to 60 seconds, 5 by default) and the **Formato** (MOV or
-  AVI). Before generating, the page shows how long it should take and how big
+  **Duração** (1 to 60 seconds, 5 by default) and the **Formato** (MOV,
+  MP4 or AVI). Before generating, the page shows how long it should take and how big
   the file should be (the typical size and the range 80% of videos fall in,
   since busier pictures take more bytes). **Gerar** renders the video with a
   live preview and a progress bar (**Cancelar** stops it); then it plays in
   the app (play/pause, seek, on repeat) and **Download** saves it, named
-  `video-<largura>x<altura>-<n>.<mov|avi>` and opening the dialog in the folder
-  of the last save, as images do. Switching MOV/AVI repacks the video on
+  `video-<largura>x<altura>-<n>.<mov|mp4|avi>` and opening the dialog in the folder
+  of the last save, as images do. Switching MOV/MP4/AVI repacks the video on
   screen without rendering it again.
 
   Each frame is the image generator's `PsychedelicRecipe` moved along by a
@@ -197,9 +197,11 @@ Lorem, Senha, QR Code, Imagem, Vídeo).
   smooth gradients, and rendering is most of the cost), in parallel isolates
   (one per core but one), encoded by a pure-Dart baseline JPEG encoder
   (`lib/shared/data/jpeg.dart`, 4:2:0, quality 75) and packed at 30 fps as
-  Motion JPEG in a QuickTime (`.mov`) or AVI container
-  (`video_container.dart`). H.264/MP4 would need a native encoder per
-  platform, so it is not offered. The whole file stays in memory while the app
+  Motion JPEG in a QuickTime (`.mov`), MP4 or AVI container
+  (`video_container.dart`). The MP4 describes the frames as MPEG-4 visual
+  samples of object type 0x6C (JPEG), as ffmpeg does: QuickTime, VLC and
+  ffmpeg play it, browsers do not (they only take H.264 and similar in MP4,
+  which would need a native encoder per platform, so it is not offered). The whole file stays in memory while the app
   is open, which is why the length is capped at a minute. The time estimate
   starts from a calibrated speed per core and is corrected by the speed each
   generation measures; the size estimate comes from the bits per pixel of 40
@@ -406,12 +408,12 @@ lib/
 │   │   └── video_generator_state.dart
 │   ├── data/
 │   │   ├── video_aspect.dart      # The six proportions and their sizes
-│   │   ├── video_format.dart      # MOV / AVI: extension and MIME type
+│   │   ├── video_format.dart      # MOV / MP4 / AVI: extension and MIME type
 │   │   ├── video_spec.dart        # What to generate (size, seconds, format, seed); 1..60 s, 30 fps, JPEG quality
 │   │   ├── psychedelic_motion.dart # How the picture moves, from the seed; loops seamlessly
 │   │   ├── timecode.dart          # "mm:ss.ff" and its 5×7 dot font, drawn on the frame
 │   │   ├── video_frame_renderer.dart # Frame → half-size render, bilinear scale-up, timecode, JPEG
-│   │   ├── video_container.dart   # Packs JPEG frames as Motion JPEG in MOV (QuickTime) or AVI (RIFF)
+│   │   ├── video_container.dart   # Packs JPEG frames as Motion JPEG in MOV (QuickTime), MP4 (ISO) or AVI (RIFF)
 │   │   ├── generated_video_model.dart # The finished file + where each frame is, file name
 │   │   ├── video_estimate.dart    # Time and size estimates; "≈ 3 s", "12,3 MB"
 │   │   ├── video_generator_repository.dart # newSpec(), generate() in parallel isolates, repack()
@@ -499,7 +501,7 @@ test/
 ├── timestamp/                     # Every input format, every output, errors, ISO weeks + TimestampBloc (clock) tests
 ├── qr_code/                       # Encoding, level limits, samples, PNG output, QrCodeBloc (incl. download) tests
 ├── image_generator/               # Recipe (deterministic, colorful, resolution-free), previews, ImageGeneratorBloc (incl. download) tests
-└── video_generator/               # Motion (seamless loop), timecode, scaling, MOV/AVI containers, estimates, isolate rendering + cancel, VideoGeneratorBloc (generation, playback, download) tests; video_test_helpers.dart
+└── video_generator/               # Motion (seamless loop), timecode, scaling, MOV/MP4/AVI containers, estimates, isolate rendering + cancel, VideoGeneratorBloc (generation, playback, download) tests; video_test_helpers.dart
 
 android/  ios/  linux/  macos/  windows/    # platform runners
 ```

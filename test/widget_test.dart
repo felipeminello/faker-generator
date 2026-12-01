@@ -613,6 +613,18 @@ void main() {
     expect(dialog.saved.last.fileName, 'video-1080x1080-2.avi');
     expect(dialog.saved.last.mimeType, 'video/x-msvideo');
     expect(String.fromCharCodes(dialog.saved.last.bytes.sublist(0, 4)), 'RIFF');
+
+    await _tapVisible(tester, find.text('MP4'));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.widgetWithText(OutlinedButton, 'Download'));
+    await tester.pumpAndSettle();
+
+    expect(dialog.saved.last.fileName, 'video-1080x1080-3.mp4');
+    expect(dialog.saved.last.mimeType, 'video/mp4');
+    expect(
+      String.fromCharCodes(dialog.saved.last.bytes.sublist(4, 12)),
+      'ftypisom',
+    );
   });
 
   testWidgets('cancels a video while it renders', (tester) async {

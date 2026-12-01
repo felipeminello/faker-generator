@@ -326,8 +326,12 @@ class _Estimate extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           '${seconds * VideoSpec.fps} quadros a ${VideoSpec.fps} fps, em '
-          'Motion JPEG. ${format == VideoFormat.mov ? 'MOV abre no QuickTime '
-                    'e no VLC' : 'AVI abre no Windows Media Player e no VLC'}.',
+          'Motion JPEG. ${switch (format) {
+            VideoFormat.mov => 'MOV abre no QuickTime e no VLC',
+            VideoFormat.mp4 => 'MP4 abre no QuickTime e no VLC; navegadores '
+                'não tocam MP4 em Motion JPEG',
+            VideoFormat.avi => 'AVI abre no Windows Media Player e no VLC',
+          }}.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

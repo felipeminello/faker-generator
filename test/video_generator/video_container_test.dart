@@ -83,6 +83,61 @@ void main() {
       expect(data.getUint32(stco.start + 8), file.offsets.first);
     });
 
+    test('MP4: ISO boxes, frames as MPEG-4 visual samples of JPEG', () {
+      final file = buildMjpegFile(
+        VideoFormat.mp4,
+        width: 640,
+        height: 360,
+        fps: 30,
+        frames: _frames,
+      );
+      final bytes = file.bytes;
+      final data = ByteData.sublistView(bytes);
+
+      expect(movBoxes(bytes).map((box) => box.type), ['ftyp', 'mdat', 'moov']);
+      expect(fourcc(bytes, 8), 'isom');
+      final mdat = movBox(bytes, 'mdat');
+      expect(file.offsets.first, mdat.start);
+      expect(file.offsets.last + file.lengths.last, mdat.end);
+
+      final mvhd = movBox(bytes, 'moov/mvhd');
+      expect(data.getUint32(mvhd.start + 16), 233, reason: '7 frames, ms');
+
+      final tkhd = movBox(bytes, 'moov/trak/tkhd');
+      expect(data.getUint32(tkhd.start + 76), 640 << 16);
+      expect(data.getUint32(tkhd.start + 80), 360 << 16);
+
+      final hdlr = movBox(bytes, 'moov/trak/mdia/hdlr');
+      expect(data.getUint32(hdlr.start + 4), 0, reason: 'no QuickTime type');
+      expect(fourcc(bytes, hdlr.start + 8), 'vide');
+      expect(
+        fourcc(
+          bytes,
+          movBox(bytes, 'moov/trak/mdia/minf/dinf/dref').start + 12,
+        ),
+        'url ',
+      );
+
+      const stbl = 'moov/trak/mdia/minf/stbl';
+      final stsd = movBox(bytes, '$stbl/stsd');
+      expect(fourcc(bytes, stsd.start + 12), 'mp4v');
+      final entry = stsd.start + 16;
+      expect(data.getUint16(entry + 24), 640);
+      expect(data.getUint16(entry + 26), 360);
+      expect(fourcc(bytes, entry + 78 + 4), 'esds');
+      final es = entry + 78 + 12;
+      expect(bytes[es], 0x03, reason: 'ES descriptor');
+      expect(bytes[es + 5], 0x04, reason: 'decoder config');
+      expect(bytes[es + 7], 0x6C, reason: 'object type: JPEG');
+
+      final stsz = movBox(bytes, '$stbl/stsz');
+      expect([
+        for (var i = 0; i < 7; i++) data.getUint32(stsz.start + 12 + i * 4),
+      ], file.lengths);
+      final stco = movBox(bytes, '$stbl/stco');
+      expect(data.getUint32(stco.start + 8), file.offsets.first);
+    });
+
     test('AVI: RIFF headers, padded 00dc chunks and the idx1 index', () {
       final file = buildMjpegFile(
         VideoFormat.avi,
