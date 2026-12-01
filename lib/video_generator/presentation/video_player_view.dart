@@ -66,9 +66,11 @@ class VideoPlayerView extends StatelessWidget {
     final Widget content;
     if (progress != null) {
       final frame = progress.frame;
-      content = frame == null
-          ? const SizedBox.expand()
-          : Semantics(
+      content = Stack(
+        fit: StackFit.expand,
+        children: [
+          if (frame != null)
+            Semantics(
               image: true,
               label: 'Prévia do vídeo em geração',
               child: VideoFrameImage(
@@ -76,7 +78,11 @@ class VideoPlayerView extends StatelessWidget {
                 width: width,
                 height: height,
               ),
-            );
+            ),
+          const ColoredBox(color: Colors.black54),
+          _GeneratingLoader(progress: progress),
+        ],
+      );
     } else if (video != null && frame != null) {
       content = Semantics(
         image: true,
@@ -251,6 +257,61 @@ class _Controls extends StatelessWidget {
     final seconds = frame ~/ VideoSpec.fps;
     String two(int value) => value.toString().padLeft(2, '0');
     return '${two(seconds ~/ 60)}:${two(seconds % 60)}';
+  }
+}
+
+/// The loader over the frame while a video renders: a spinner, saying the
+/// video is being generated, and how far it has got. It sits on a dark
+/// scrim, so it is white whatever the theme.
+class _GeneratingLoader extends StatelessWidget {
+  const _GeneratingLoader({required this.progress});
+
+  final VideoProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final percent = (progress.fraction * 100).floor();
+
+    return Semantics(
+      liveRegion: true,
+      label: 'Gerando o vídeo, $percent%',
+      excludeSemantics: true,
+      // Scales down in frames too small for it (a 9:16 video on a phone).
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox.square(
+                dimension: 48,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 4,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Gerando o vídeo',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$percent%',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white70,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -569,6 +569,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Cancelar'), findsOneWidget);
+    expect(find.text('Gerando o vídeo'), findsOneWidget);
     expect(find.textContaining('Gerando…'), findsOneWidget);
 
     await _waitFor(tester, find.text('Gerar outro'));
@@ -620,10 +621,13 @@ void main() {
 
     await _tapVisible(tester, find.text('Gerar'));
     await tester.pump();
-    await _tapVisible(tester, find.text('Cancelar'));
+    // Not _tapVisible: the loader spins until the video is cancelled, so
+    // the page never settles before that.
+    await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
 
     expect(find.text('Gerar'), findsOneWidget);
+    expect(find.text('Gerando o vídeo'), findsNothing);
     expect(find.textContaining('Gerando…'), findsNothing);
     expect(find.text('Nenhum vídeo ainda'), findsOneWidget);
     await _settleIsolates(tester);
@@ -950,9 +954,10 @@ void main() {
         '1',
       );
       await tester.tap(find.text('Gerar'));
-      // pumpAndSettle rethrows the overflow assertion, so passing it means
-      // the page fits.
-      await tester.pumpAndSettle();
+      // A pump reports the overflow assertion too, so passing it means the
+      // page fits (pumpAndSettle would wait forever on the loader).
+      await tester.pump();
+      expect(find.text('Gerando o vídeo'), findsOneWidget);
       expect(find.textContaining('Gerando…'), findsOneWidget);
 
       await _waitFor(tester, find.text('Gerar outro'));
@@ -1154,8 +1159,10 @@ void main() {
       await _openOnPhone(tester, 'Vídeo');
 
       await tester.tap(find.text('Gerar'));
-      // pumpAndSettle rethrows the overflow assertion, as above.
-      await tester.pumpAndSettle();
+      // A pump reports the overflow assertion too; pumpAndSettle would
+      // wait forever on the loader.
+      await tester.pump();
+      expect(find.text('Gerando o vídeo'), findsOneWidget);
       expect(find.textContaining('Gerando…'), findsOneWidget);
 
       await tester.tap(find.text('Cancelar'));
