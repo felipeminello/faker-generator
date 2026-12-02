@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Notice shown on the list generators (CPF, CNPJ, card numbers) saying what
+/// Notice shown on the list generators (CPF, CNPJ, card numbers, plates)
+/// saying what
 /// the numbers are for and what they are not.
 ///
 /// It stays on screen, rather than in a one-time dialog, because App Review
@@ -24,6 +25,14 @@ class TestDataNotice extends StatelessWidget {
       'o algoritmo de Luhn, mas não pertencem a nenhum cartão emitido: não '
       'têm titular, conta nem limite, e qualquer compra real com eles é '
       'recusada. Usar cartão de terceiros ou falso é crime.';
+
+  /// The notice of the vehicle plate page.
+  static const platesText =
+      'Só para testar software. As placas são sorteadas nas séries de '
+      'letras de cada estado, sem consulta a nenhum cadastro (Renavam ou '
+      'Detran): podem coincidir com a de um veículo real, mas não dizem '
+      'nada sobre ele nem sobre o dono. Usar placa falsa ou adulterada é '
+      'crime.';
 
   final String text;
 

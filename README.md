@@ -18,7 +18,7 @@ Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 
 The tools are grouped as **CPF e CNPJ** (CPF, CNPJ, Validar),
 **Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Cartão,
-Lorem, Senha, QR Code, Imagem, Vídeo).
+Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
 
 - **CPF** — valid Cadastro de Pessoa Física numbers (`Random.secure()`),
   formatted `XXX.XXX.XXX-XX` or as 11 bare digits (**Com pontuação**). Generate
@@ -69,6 +69,20 @@ Lorem, Senha, QR Code, Imagem, Vídeo).
   Diners). Amount (1 to 1000, all distinct), copy and export work as on the
   CPF page (the CSV column is `cartao`, the file `cartoes-<bandeira>`). The
   numbers belong to no issued card.
+- **Placa** — Brazilian vehicle plates in either format: **Mercosul**
+  (`ABC1C34`, the default) or **Antiga (cinza)** (`ABC-1234`, with or
+  without the hyphen: **Com hífen**). The three letters come from the series
+  Denatran allocated to each state (`BFA`–`GKI` and `QSN`–`QSZ` for SP,
+  `KMF`–`LVE` and `RIO`–`RKV` for RJ...); **Estado** narrows them to one
+  unit of the federation, every series of it equally likely. The table in
+  `plate_series.dart` covers `AAA` to `RKV`, from Wikipedia's list (January
+  2026); later series are left out until checked. The number runs 0001 to
+  9999 (`0000` is never issued), and the Mercosul plate is the old one with
+  its second digit as a letter (0 = A … 9 = J), the official conversion — so
+  switching formats converts the plates on screen instead of drawing new
+  ones. Amount (1 to 1000, all distinct), copy and export work as on the CPF
+  page (the CSV column is `placa`, the file `placas-<formato>[-<uf>]`). The
+  plates are drawn, not looked up: one may belong to a real vehicle.
 - **Lorem Ipsum** — placeholder text in the spirit of [lipsum.com](https://lipsum.com/).
   Pick the unit (**parágrafos**, **palavras**, **letras** or **listas**), the
   amount, and whether the text opens with the classic
@@ -276,13 +290,13 @@ lib/
 │   │   └── list_export_repository.dart # Saves a list via file_picker's "save as" + ExportStatus
 │   └── presentation/
 │       ├── generator_view.dart    # One-value generator UI (UUID)
-│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ, Cartão): options, list, actions
+│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ, Cartão, Placa): options, list, actions
 │       ├── generator_actions.dart # Gerar/Copiar/Limpar bar (Copiar replaceable, extra action), stacked when compact
 │       ├── value_list_card.dart   # Empty state, one value in large type, or a numbered list
 │       ├── export_button.dart     # "Exportar" menu (CSV/JSON/TXT) + saved/failed snack bar
-│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Cartão, Lorem)
+│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Cartão, Placa, Lorem)
 │       ├── feature_header.dart    # Icon, title and description atop a page
-│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ and card pages (guideline 5)
+│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ, card and plate pages (guideline 5)
 │       ├── responsive.dart        # Compact/expanded breakpoints + page padding helpers
 │       ├── two_pane_layout.dart   # Landscape layout: options + actions left, result right (page ≥ 880 px)
 │       ├── alert_footer.dart      # Strip at the foot of every page where its snack bars show
@@ -334,6 +348,19 @@ lib/
 │   └── presentation/
 │       ├── credit_card_page.dart  # Bloc wiring + export snack bar
 │       └── credit_card_options.dart # Brand, amount, spacing
+├── license_plate/
+│   ├── bloc/                      # LicensePlateBloc, LicensePlateEvent, LicensePlateState
+│   │   ├── license_plate_bloc.dart
+│   │   ├── license_plate_event.dart
+│   │   └── license_plate_state.dart
+│   ├── data/
+│   │   ├── plate_format.dart      # Mercosul / Antiga (cinza)
+│   │   ├── plate_series.dart      # Letter series allocated to each state (AAA–RKV)
+│   │   ├── license_plate_model.dart # Series + number, old and Mercosul spelling
+│   │   └── license_plate_repository.dart # generate()/generateMany() by state
+│   └── presentation/
+│       ├── license_plate_page.dart # Bloc wiring + export snack bar
+│       └── license_plate_options.dart # Format, amount, state, hyphen
 ├── validator/
 │   ├── bloc/                      # ValidatorBloc, ValidatorEvent, ValidatorState
 │   │   ├── validator_bloc.dart
@@ -494,6 +521,7 @@ test/
 ├── cpf/                           # CpfRepository (check digits, states, batches) + CpfBloc (incl. export) tests
 ├── cnpj/                          # CnpjRepository (numeric + alphanumeric) + CnpjBloc (incl. export) tests
 ├── credit_card/                   # CreditCardRepository (Luhn, prefixes, lengths per brand) + CreditCardBloc (incl. export) tests
+├── license_plate/                 # Series table (contiguous, every state), conversion, LicensePlateRepository + LicensePlateBloc (incl. export) tests
 ├── validator/                     # ValidatorRepository (every verdict, CSV/JSON input) + ValidatorBloc tests
 ├── lorem/                         # LoremRepository (unit/amount rules) + LoremBloc tests
 ├── password/                      # Generation, options, persisted history + PasswordBloc tests

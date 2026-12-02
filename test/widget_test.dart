@@ -757,6 +757,63 @@ void main() {
     expect(rows(r'^3[47]\d{13}$'), findsNWidgets(3));
   });
 
+  testWidgets('generates plates and converts them between formats', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Placa');
+
+    expect(find.text(TestDataNotice.platesText), findsOneWidget);
+
+    await _tapVisible(tester, find.text('Qualquer estado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AP · Amapá').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Séries NEI a NFB e QLN a QLT'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Quantidade de placas'),
+      '3',
+    );
+    await _tapVisible(tester, find.text('Gerar'));
+    await tester.pumpAndSettle();
+
+    Finder rows(String pattern) => find.descendant(
+      of: find.byType(ListView),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Text && RegExp(pattern).hasMatch(widget.data ?? ''),
+      ),
+    );
+    expect(rows(r'^(NE[I-Z]|NF[AB]|QL[N-T])\d[A-J]\d{2}$'), findsNWidgets(3));
+    final mercosul = [
+      for (final text in tester.widgetList<Text>(rows('^[A-Z]{3}\\d')))
+        text.data!,
+    ];
+
+    await _tapVisible(tester, find.text('Antiga (cinza)'));
+    await tester.pumpAndSettle();
+
+    // The same plates, converted back: the fifth character is a digit again.
+    final old = [
+      for (final text in tester.widgetList<Text>(rows(r'^[A-Z]{3}-\d{4}$')))
+        text.data!,
+    ];
+    expect(old, hasLength(3));
+    for (var i = 0; i < 3; i++) {
+      expect(
+        mercosul[i],
+        '${old[i].substring(0, 3)}${old[i][4]}${'ABCDEFGHIJ'[int.parse(old[i][5])]}'
+        '${old[i].substring(6)}',
+      );
+    }
+
+    await _tapVisible(tester, find.text('Com hífen'));
+    await tester.pumpAndSettle();
+
+    expect(rows(r'^[A-Z]{3}\d{4}$'), findsNWidgets(3));
+  });
+
   testWidgets('exports the CPF list as CSV', (tester) async {
     final dialog = _FakeFilePicker();
     FilePickerPlatform.instance = dialog;
@@ -923,6 +980,7 @@ void main() {
       'Cron',
       'Timestamp',
       'Cartão',
+      'Placa',
       'Lorem',
       'Senha',
       'QR Code',
@@ -1143,6 +1201,7 @@ void main() {
         'Cron',
         'Timestamp',
         'Cartão',
+        'Placa',
         'Lorem',
         'Senha',
         'QR Code',

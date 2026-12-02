@@ -7,6 +7,7 @@ import '../../cpf/presentation/cpf_page.dart';
 import '../../credit_card/presentation/credit_card_page.dart';
 import '../../cron/presentation/cron_page.dart';
 import '../../image_generator/presentation/image_generator_page.dart';
+import '../../license_plate/presentation/license_plate_page.dart';
 import '../../lorem/presentation/lorem_page.dart';
 import '../../password/presentation/password_page.dart';
 import '../../qr_code/presentation/qr_code_page.dart';
@@ -87,6 +88,12 @@ class _HomePageState extends State<HomePage> {
         selectedIcon: Icons.credit_card,
         label: 'Cartão',
         page: CreditCardPage(),
+      ),
+      _Tool(
+        icon: Icons.directions_car_outlined,
+        selectedIcon: Icons.directions_car,
+        label: 'Placa',
+        page: LicensePlatePage(),
       ),
       _Tool(
         icon: Icons.article_outlined,
@@ -315,7 +322,9 @@ class _SectionTitle extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(28, 16, 16, 8),
+      // Tight (30 px in all, against 44 for a tool) so the 13 tools and the
+      // 3 titles fit the side panel of a 1280×720 window.
+      padding: const EdgeInsets.fromLTRB(28, 8, 16, 2),
       // One line, whatever the font: a title that wrapped would push the
       // last tools of the side panel out of a 1280×720 window.
       child: Text(
