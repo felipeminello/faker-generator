@@ -9,6 +9,7 @@ import '../../cron/presentation/cron_page.dart';
 import '../../image_generator/presentation/image_generator_page.dart';
 import '../../license_plate/presentation/license_plate_page.dart';
 import '../../lorem/presentation/lorem_page.dart';
+import '../../name/presentation/name_page.dart';
 import '../../password/presentation/password_page.dart';
 import '../../qr_code/presentation/qr_code_page.dart';
 import '../../shared/presentation/alert_footer.dart';
@@ -83,6 +84,12 @@ class _HomePageState extends State<HomePage> {
       ),
     ]),
     _Section('Outras ferramentas', [
+      _Tool(
+        icon: Icons.person_outline,
+        selectedIcon: Icons.person,
+        label: 'Nome',
+        page: NamePage(),
+      ),
       _Tool(
         icon: Icons.credit_card_outlined,
         selectedIcon: Icons.credit_card,
@@ -200,29 +207,30 @@ class _HomePageState extends State<HomePage> {
         children: [
           SizedBox(
             width: 232,
-            // 44-pixel rows (the smallest touch target Apple recommends)
-            // instead of the default 56, so every tool and section title
-            // fits a 1280×720 window without scrolling.
-            child: NavigationDrawerTheme(
-              data: NavigationDrawerTheme.of(context).copyWith(tileHeight: 44),
-              // Same color as the page and no elevation: the panel reads as
-              // part of the window, set apart only by the divider.
-              child: NavigationDrawer(
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: _select,
-                backgroundColor: theme.colorScheme.surface,
-                elevation: 0,
-                children: [
-                  for (final section in _sections) ...[
-                    _SectionTitle(section.title),
-                    for (final tool in section.tools)
-                      NavigationDrawerDestination(
-                        icon: Icon(tool.icon),
-                        selectedIcon: Icon(tool.selectedIcon),
-                        label: Text(tool.label),
-                      ),
+            child: LayoutBuilder(
+              builder: (context, constraints) => NavigationDrawerTheme(
+                data: NavigationDrawerTheme.of(
+                  context,
+                ).copyWith(tileHeight: _tileHeight(constraints.maxHeight)),
+                // Same color as the page and no elevation: the panel reads
+                // as part of the window, set apart only by the divider.
+                child: NavigationDrawer(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: _select,
+                  backgroundColor: theme.colorScheme.surface,
+                  elevation: 0,
+                  children: [
+                    for (final section in _sections) ...[
+                      _SectionTitle(section.title),
+                      for (final tool in section.tools)
+                        NavigationDrawerDestination(
+                          icon: Icon(tool.icon),
+                          selectedIcon: Icon(tool.selectedIcon),
+                          label: Text(tool.label),
+                        ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -234,6 +242,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _select(int index) => setState(() => _selectedIndex = index);
+
+  /// Height of a side panel row: as tall as lets every tool and section
+  /// title fit a panel [height] pixels tall without scrolling, between 40
+  /// and the default 56. A 1280×720 window gets 41-pixel rows, a landscape
+  /// iPad (768 tall) the 44 Apple recommends for touch, 1080p the default.
+  static double _tileHeight(double height) =>
+      ((height - _sections.length * _SectionTitle.height) / _tools.length)
+          .floorToDouble()
+          .clamp(40, 56);
 
   /// Lists the tools that are not in the phone's bottom bar, by section.
   void _showMore(BuildContext context) {
@@ -315,6 +332,10 @@ class _Tool {
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
 
+  /// The height it takes in the side panel: the padding plus one line of
+  /// `titleSmall`.
+  static const height = 30.0;
+
   final String title;
 
   @override
@@ -322,8 +343,8 @@ class _SectionTitle extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      // Tight (30 px in all, against 44 for a tool) so the 13 tools and the
-      // 3 titles fit the side panel of a 1280×720 window.
+      // Tight ([height] in all, against 41 or more for a tool) so every
+      // tool and title fits the side panel of a 1280×720 window.
       padding: const EdgeInsets.fromLTRB(28, 8, 16, 2),
       // One line, whatever the font: a title that wrapped would push the
       // last tools of the side panel out of a 1280×720 window.

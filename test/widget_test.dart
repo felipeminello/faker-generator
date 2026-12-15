@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_generator/cpf/presentation/cpf_page.dart';
 import 'package:fake_generator/main.dart';
+import 'package:fake_generator/name/data/brazilian_names.dart';
+import 'package:fake_generator/name/data/name_gender.dart';
+import 'package:fake_generator/name/presentation/name_options.dart';
 import 'package:fake_generator/shared/presentation/test_data_notice.dart';
 import 'package:fake_generator/shared/presentation/two_pane_layout.dart';
 import 'package:fake_generator/timestamp/data/timestamp_model.dart';
@@ -757,6 +760,67 @@ void main() {
     expect(rows(r'^3[47]\d{13}$'), findsNWidgets(3));
   });
 
+  testWidgets('generates names of the chosen gender and copies them', (
+    tester,
+  ) async {
+    final clipboard = _mockClipboard(tester);
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Nome');
+
+    expect(find.text(TestDataNotice.namesText), findsOneWidget);
+    expect(
+      find.text(NameOptions.describeCombinations(NameGender.male)),
+      findsOneWidget,
+    );
+
+    await _tapVisible(tester, find.text('Gerar'));
+    await tester.pumpAndSettle();
+
+    final male = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(
+      BrazilianNames.male.any((name) => male.data!.startsWith('$name ')),
+      isTrue,
+      reason: male.data,
+    );
+
+    await tester.tap(find.text('Copiar'));
+    await tester.pumpAndSettle();
+    expect(clipboard, [male.data]);
+
+    // Switching the gender regenerates the name on screen.
+    await _tapVisible(tester, find.text('Feminino'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(NameOptions.describeCombinations(NameGender.female)),
+      findsOneWidget,
+    );
+    final female = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(
+      BrazilianNames.female.any((name) => female.data!.startsWith('$name ')),
+      isTrue,
+      reason: female.data,
+    );
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Quantidade de nomes'),
+      '3',
+    );
+    await tester.pumpAndSettle();
+
+    final rows = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            BrazilianNames.female.any(
+              (name) => (widget.data ?? '').startsWith('$name '),
+            ),
+      ),
+    );
+    expect(rows, findsNWidgets(3));
+  });
+
   testWidgets('generates plates and converts them between formats', (
     tester,
   ) async {
@@ -979,6 +1043,7 @@ void main() {
       'UUID v4',
       'Cron',
       'Timestamp',
+      'Nome',
       'Cartão',
       'Placa',
       'Lorem',
@@ -1200,6 +1265,7 @@ void main() {
         'UUID v4',
         'Cron',
         'Timestamp',
+        'Nome',
         'Cartão',
         'Placa',
         'Lorem',
@@ -1395,11 +1461,15 @@ Future<void> _openOnPhone(WidgetTester tester, String tool) async {
   } else {
     await tester.tap(find.text('Mais'));
     await tester.pumpAndSettle();
-    final entry = find.descendant(
-      of: find.byType(BottomSheet),
-      matching: find.text(tool, skipOffstage: false),
+    // The sheet's list builds only the rows near its window, so on a short
+    // screen (the keyboard up) the later tools are scrolled to.
+    final sheet = find.byType(BottomSheet);
+    final entry = find.descendant(of: sheet, matching: find.text(tool));
+    await tester.scrollUntilVisible(
+      entry,
+      100,
+      scrollable: find.descendant(of: sheet, matching: find.byType(Scrollable)),
     );
-    await tester.ensureVisible(entry);
     await tester.pumpAndSettle();
     await tester.tap(entry);
   }

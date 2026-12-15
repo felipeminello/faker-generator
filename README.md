@@ -4,7 +4,7 @@ Test data for Brazilian developers and QA: a Flutter app that generates and
 validates **CPF** and **CNPJ** numbers — including the new **alphanumeric
 CNPJ** — one at a time or in lists exported as CSV, JSON or TXT. It also
 generates **UUID v4**s, explains **cron** expressions in Portuguese, converts
-**Unix timestamps** to dates and back, and has
+**Unix timestamps** to dates and back, and has **name**,
 **Lorem Ipsum**, **password**, **QR Code** and **image** generators. Everything runs
 offline, with one-click copy to the clipboard.
 
@@ -17,8 +17,8 @@ Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 ## Features
 
 The tools are grouped as **CPF e CNPJ** (CPF, CNPJ, Validar),
-**Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Cartão,
-Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
+**Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Nome,
+Cartão, Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
 
 - **CPF** — valid Cadastro de Pessoa Física numbers (`Random.secure()`),
   formatted `XXX.XXX.XXX-XX` or as 11 bare digits (**Com pontuação**). Generate
@@ -83,6 +83,23 @@ Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
   ones. Amount (1 to 1000, all distinct), copy and export work as on the CPF
   page (the CSV column is `placa`, the file `placas-<formato>[-<uf>]`). The
   plates are drawn, not looked up: one may belong to a real vehicle.
+- **Nome** — Brazilian full names for registration forms, **Masculino** or
+  **Feminino**: a first name — simple or compound (`João Pedro`, `Maria
+  Eduarda`) — followed by one family name or, four times in five, two (the
+  mother's and the father's). A family name that takes a particle is
+  sometimes written with it (`da Silva`, `dos Santos`, `de Oliveira`), and
+  always for the ones never written without it (`de Jesus`, `da
+  Conceição`, `dos Anjos`); about one man in 25 is `Filho`, `Júnior` or
+  `Neto`. The lists in `brazilian_names.dart` hold 240 men's and 237 women's
+  first names (common across the generations, from IBGE's census to the
+  babies of the 2020s; none in both lists) and 225 family names (Portuguese,
+  plus the Italian, German, Japanese and Arab ones frequent in Brazil): about
+  12 million combinations per gender with two plain family names, more with
+  particles and suffixes. Changing the gender or the amount regenerates the
+  names on screen. Amount (1 to 1000, all distinct), copy and export work as
+  on the CPF page (the CSV column is `nome`, the file
+  `nomes-masculinos`/`nomes-femininos`); tap a row to copy one name. The
+  names are drawn, not looked up: one may belong to a real person.
 - **Lorem Ipsum** — placeholder text in the spirit of [lipsum.com](https://lipsum.com/).
   Pick the unit (**parágrafos**, **palavras**, **letras** or **listas**), the
   amount, and whether the text opens with the classic
@@ -232,7 +249,7 @@ window sizes):
 
 | | Expanded (≥ 840: desktop, large tablet) | Medium (600–840) | Compact (< 600: phone) |
 | --- | --- | --- | --- |
-| Navigation | side panel listing every tool under its section title (`NavigationDrawer`, 48-pixel rows so all of them fit a 1280×720 window) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
+| Navigation | side panel listing every tool under its section title (`NavigationDrawer`, rows 40 to 56 pixels tall, picked from the window's height so all of them fit without scrolling: 41 at 1280×720, 44 on a landscape iPad) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
 | Page padding | 32 (24 in two panes) | 32 | 16 |
 | Actions | the buttons share one row | the buttons share one row | **Gerar** (or **Colar**) takes a full-width row of its own, with the other buttons below it |
 | Generated value | `headlineSmall` | `headlineSmall` | `titleMedium`, scaled down to fit a 36-character UUID |
@@ -290,13 +307,13 @@ lib/
 │   │   └── list_export_repository.dart # Saves a list via file_picker's "save as" + ExportStatus
 │   └── presentation/
 │       ├── generator_view.dart    # One-value generator UI (UUID)
-│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ, Cartão, Placa): options, list, actions
+│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ, Nome, Cartão, Placa): options, list, actions
 │       ├── generator_actions.dart # Gerar/Copiar/Limpar bar (Copiar replaceable, extra action), stacked when compact
 │       ├── value_list_card.dart   # Empty state, one value in large type, or a numbered list
 │       ├── export_button.dart     # "Exportar" menu (CSV/JSON/TXT) + saved/failed snack bar
-│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Cartão, Placa, Lorem)
+│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Nome, Cartão, Placa, Lorem)
 │       ├── feature_header.dart    # Icon, title and description atop a page
-│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ, card and plate pages (guideline 5)
+│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ, name, card and plate pages (guideline 5)
 │       ├── responsive.dart        # Compact/expanded breakpoints + page padding helpers
 │       ├── two_pane_layout.dart   # Landscape layout: options + actions left, result right (page ≥ 880 px)
 │       ├── alert_footer.dart      # Strip at the foot of every page where its snack bars show
@@ -348,6 +365,19 @@ lib/
 │   └── presentation/
 │       ├── credit_card_page.dart  # Bloc wiring + export snack bar
 │       └── credit_card_options.dart # Brand, amount, spacing
+├── name/
+│   ├── bloc/                      # NameBloc, NameEvent, NameState
+│   │   ├── name_bloc.dart
+│   │   ├── name_event.dart
+│   │   └── name_state.dart
+│   ├── data/
+│   │   ├── brazilian_names.dart   # Men's and women's first names, family names, particles, suffixes
+│   │   ├── name_gender.dart       # Masculino / Feminino
+│   │   ├── name_model.dart        # First name, family names, suffix, full name
+│   │   └── name_repository.dart   # generate()/generateMany() by gender, combinations()
+│   └── presentation/
+│       ├── name_page.dart         # Bloc wiring + export snack bar
+│       └── name_options.dart      # Gender (+ how many combinations), amount
 ├── license_plate/
 │   ├── bloc/                      # LicensePlateBloc, LicensePlateEvent, LicensePlateState
 │   │   ├── license_plate_bloc.dart
@@ -521,6 +551,7 @@ test/
 ├── cpf/                           # CpfRepository (check digits, states, batches) + CpfBloc (incl. export) tests
 ├── cnpj/                          # CnpjRepository (numeric + alphanumeric) + CnpjBloc (incl. export) tests
 ├── credit_card/                   # CreditCardRepository (Luhn, prefixes, lengths per brand) + CreditCardBloc (incl. export) tests
+├── name/                          # Name lists (size, no repeats, particles), NameRepository + NameBloc (incl. export) tests
 ├── license_plate/                 # Series table (contiguous, every state), conversion, LicensePlateRepository + LicensePlateBloc (incl. export) tests
 ├── validator/                     # ValidatorRepository (every verdict, CSV/JSON input) + ValidatorBloc tests
 ├── lorem/                         # LoremRepository (unit/amount rules) + LoremBloc tests

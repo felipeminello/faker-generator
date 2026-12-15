@@ -17,6 +17,8 @@ import 'license_plate/bloc/license_plate_bloc.dart';
 import 'license_plate/data/license_plate_repository.dart';
 import 'lorem/bloc/lorem_bloc.dart';
 import 'lorem/data/lorem_repository.dart';
+import 'name/bloc/name_bloc.dart';
+import 'name/data/name_repository.dart';
 import 'password/bloc/password_bloc.dart';
 import 'password/data/password_history_repository.dart';
 import 'password/data/password_repository.dart';
@@ -49,6 +51,7 @@ class MyApp extends StatelessWidget {
         RepositoryProvider(create: (_) => CpfRepository()),
         RepositoryProvider(create: (_) => CnpjRepository()),
         RepositoryProvider(create: (_) => CreditCardRepository()),
+        RepositoryProvider(create: (_) => NameRepository()),
         RepositoryProvider(create: (_) => LicensePlateRepository()),
         RepositoryProvider(create: (_) => LoremRepository()),
         RepositoryProvider(create: (_) => PasswordRepository()),
@@ -88,6 +91,12 @@ class MyApp extends StatelessWidget {
           BlocProvider(
             create: (context) => CreditCardBloc(
               context.read<CreditCardRepository>(),
+              context.read<ListExportRepository>(),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => NameBloc(
+              context.read<NameRepository>(),
               context.read<ListExportRepository>(),
             ),
           ),

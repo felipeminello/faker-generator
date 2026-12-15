@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Notice shown on the list generators (CPF, CNPJ, card numbers, plates)
-/// saying what
-/// the numbers are for and what they are not.
+/// Notice shown on the list generators (CPF, CNPJ, card numbers, plates,
+/// names) saying what the values are for and what they are not.
 ///
 /// It stays on screen, rather than in a one-time dialog, because App Review
 /// rejected the app under guideline 5 (legal) for generating Brazilian
@@ -33,6 +32,13 @@ class TestDataNotice extends StatelessWidget {
       'Detran): podem coincidir com a de um veículo real, mas não dizem '
       'nada sobre ele nem sobre o dono. Usar placa falsa ou adulterada é '
       'crime.';
+
+  /// The notice of the name page.
+  static const namesText =
+      'Só para testar software. Os nomes são combinações sorteadas de '
+      'prenomes e sobrenomes comuns no Brasil, sem consulta a nenhum '
+      'cadastro: podem coincidir com o de uma pessoa real, mas não a '
+      'identificam. Não os use para se passar por outra pessoa.';
 
   final String text;
 
