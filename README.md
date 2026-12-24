@@ -17,8 +17,9 @@ Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 ## Features
 
 The tools are grouped as **CPF e CNPJ** (CPF, CNPJ, Validar),
-**Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Nome,
-E-mail, Telefone, Cartão, Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
+**Desenvolvimento** (UUID v4, Cron, Timestamp), **Dados cadastrais** (Nome,
+E-mail, Telefone, Senha, Cartão, Placa) and **Texto e mídia** (Lorem, QR Code,
+Imagem, Vídeo).
 
 - **CPF** — valid Cadastro de Pessoa Física numbers (`Random.secure()`),
   formatted `XXX.XXX.XXX-XX` or as 11 bare digits (**Com pontuação**). Generate
@@ -271,7 +272,7 @@ window sizes):
 
 | | Expanded (≥ 840: desktop, large tablet) | Medium (600–840) | Compact (< 600: phone) |
 | --- | --- | --- | --- |
-| Navigation | side panel listing every tool under its section title (`NavigationDrawer`, rows up to 56 pixels tall, picked from the window's height so all of them fit without scrolling: 35 at 1280×720; on touch platforms never under 44, so a landscape iPad scrolls) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
+| Navigation | side panel listing every tool under its section title (`NavigationDrawer`, rows up to 56 pixels tall, picked from the window's height so all of them fit without scrolling: 35 at 1280×720, never under 32; on touch platforms never under 44, so a landscape iPad scrolls) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
 | Page padding | 32 (24 in two panes) | 32 | 16 |
 | Actions | the buttons share one row | the buttons share one row | **Gerar** (or **Colar**) takes a full-width row of its own, with the other buttons below it |
 | Generated value | `headlineSmall` | `headlineSmall` | `titleMedium`, scaled down to fit a 36-character UUID |

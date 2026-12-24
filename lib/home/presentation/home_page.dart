@@ -85,7 +85,7 @@ class _HomePageState extends State<HomePage> {
         page: TimestampPage(),
       ),
     ]),
-    _Section('Outras ferramentas', [
+    _Section('Dados cadastrais', [
       _Tool(
         icon: Icons.person_outline,
         selectedIcon: Icons.person,
@@ -105,6 +105,12 @@ class _HomePageState extends State<HomePage> {
         page: PhonePage(),
       ),
       _Tool(
+        icon: Icons.password_outlined,
+        selectedIcon: Icons.password,
+        label: 'Senha',
+        page: PasswordPage(),
+      ),
+      _Tool(
         icon: Icons.credit_card_outlined,
         selectedIcon: Icons.credit_card,
         label: 'Cartão',
@@ -116,17 +122,13 @@ class _HomePageState extends State<HomePage> {
         label: 'Placa',
         page: LicensePlatePage(),
       ),
+    ]),
+    _Section('Texto e mídia', [
       _Tool(
         icon: Icons.article_outlined,
         selectedIcon: Icons.article,
         label: 'Lorem',
         page: LoremPage(),
-      ),
-      _Tool(
-        icon: Icons.password_outlined,
-        selectedIcon: Icons.password,
-        label: 'Senha',
-        page: PasswordPage(),
       ),
       _Tool(
         icon: Icons.qr_code_2_outlined,
@@ -267,13 +269,14 @@ class _HomePageState extends State<HomePage> {
 
   /// Height of a side panel row: as tall as lets every tool and section
   /// title fit a panel [height] pixels tall without scrolling, up to the
-  /// default 56. A 1280×720 window gets 35-pixel rows, the least a mouse
-  /// needs, and 1080p the default. On a [touch] screen they are never under
+  /// default 56. A 1280×720 window gets 35-pixel rows and 1080p the default;
+  /// the least is 32, which is what fits the window Windows opens, whose 720
+  /// pixels include the title bar. On a [touch] screen they are never under
   /// the 44 Apple recommends, so a landscape iPad scrolls to the last tools.
   static double _tileHeight(double height, {required bool touch}) =>
       ((height - _sections.length * _SectionTitle.height) / _tools.length)
           .floorToDouble()
-          .clamp(touch ? 44 : 35, 56);
+          .clamp(touch ? 44 : 32, 56);
 
   /// Lists the tools that are not in the phone's bottom bar, by section.
   void _showMore(BuildContext context) {
@@ -359,7 +362,7 @@ class _SectionTitle extends StatelessWidget {
 
   /// The height it takes in the side panel: the padding plus one line of
   /// `titleSmall`.
-  static const height = 30.0;
+  static const height = 26.0;
 
   final String title;
 
@@ -370,7 +373,7 @@ class _SectionTitle extends StatelessWidget {
     return Padding(
       // Tight ([height] in all) so every tool and title fits the side panel
       // of a 1280×720 window.
-      padding: const EdgeInsets.fromLTRB(28, 8, 16, 2),
+      padding: const EdgeInsets.fromLTRB(28, 6, 16, 0),
       // One line, whatever the font: a title that wrapped would push the
       // last tools of the side panel out of a 1280×720 window.
       child: Text(

@@ -1089,7 +1089,8 @@ void main() {
     for (final section in [
       'CPF e CNPJ',
       'Desenvolvimento',
-      'Outras ferramentas',
+      'Dados cadastrais',
+      'Texto e mídia',
     ]) {
       expect(find.text(section), findsOneWidget);
     }
@@ -1148,10 +1149,10 @@ void main() {
       'Nome',
       'E-mail',
       'Telefone',
+      'Senha',
       'Cartão',
       'Placa',
       'Lorem',
-      'Senha',
       'QR Code',
       'Imagem',
       'Vídeo',
@@ -1213,18 +1214,26 @@ void main() {
       expect(find.byTooltip('Reproduzir'), findsOneWidget);
     });
 
-    testWidgets('lists every tool in the side panel without scrolling', (
-      tester,
-    ) async {
-      _setSurface(const Size(1280, 720));
-      await tester.pumpWidget(const MyApp());
+    // The second is what is left of 1280×720 inside the frame of the window
+    // Windows opens.
+    for (final size in const [Size(1280, 720), Size(1264, 681)]) {
+      testWidgets('lists every tool in the side panel without scrolling at '
+          '${size.width.toInt()}×${size.height.toInt()}', (tester) async {
+        _setSurface(size);
+        await tester.pumpWidget(const MyApp());
 
-      final last = find.descendant(
-        of: find.byType(NavigationDrawer),
-        matching: find.text(tools.last),
-      );
-      expect(tester.getRect(last).bottom, lessThan(720));
-    }, variant: TargetPlatformVariant.desktop());
+        final panel = find.byType(NavigationDrawer);
+        final last = find.descendant(
+          of: panel,
+          matching: find.text(tools.last),
+        );
+        expect(tester.getRect(last).bottom, lessThan(size.height));
+        final scrollable = tester.state<ScrollableState>(
+          find.descendant(of: panel, matching: find.byType(Scrollable)),
+        );
+        expect(scrollable.position.maxScrollExtent, 0);
+      }, variant: TargetPlatformVariant.desktop());
+    }
 
     testWidgets('keeps the rows of the side panel tall enough to touch', (
       tester,
@@ -1326,7 +1335,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Desenvolvimento'), findsOneWidget);
-      expect(find.text('Outras ferramentas'), findsOneWidget);
+      expect(find.text('Dados cadastrais'), findsOneWidget);
+      expect(find.text('Texto e mídia'), findsOneWidget);
 
       await tester.tap(find.text('Cron'));
       await tester.pumpAndSettle();
@@ -1407,10 +1417,10 @@ void main() {
         'Nome',
         'E-mail',
         'Telefone',
+        'Senha',
         'Cartão',
         'Placa',
         'Lorem',
-        'Senha',
         'QR Code',
         'Imagem',
         'Vídeo',
