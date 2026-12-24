@@ -6,9 +6,9 @@ repository. Contributors do not need any of it to build, run or test the app.
 ## Releases
 
 [.github/workflows/release.yml](../.github/workflows/release.yml) builds the desktop
-apps and attaches them to a GitHub Release. Trigger it by pushing a tag, or
-from *Actions → Release → Run workflow* with a version (the workflow then
-creates the tag on the commit it built):
+apps and attaches them to a GitHub Release. Trigger it by pushing a tag, which
+only the repository admin can create, move or delete (there is a ruleset for
+it):
 
 ```bash
 git tag v1.2.0 && git push origin v1.2.0
