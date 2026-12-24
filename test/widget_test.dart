@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_generator/cpf/presentation/cpf_page.dart';
+import 'package:fake_generator/email/data/email_domain.dart';
+import 'package:fake_generator/email/presentation/email_options.dart';
 import 'package:fake_generator/main.dart';
 import 'package:fake_generator/name/data/brazilian_names.dart';
 import 'package:fake_generator/name/data/name_gender.dart';
@@ -821,6 +823,106 @@ void main() {
     expect(rows, findsNWidgets(3));
   });
 
+  testWidgets('generates emails at reserved domains, or at real providers', (
+    tester,
+  ) async {
+    final clipboard = _mockClipboard(tester);
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'E-mail');
+
+    expect(find.text(TestDataNotice.emailsText), findsOneWidget);
+    expect(
+      find.text(EmailOptions.describeDomain(EmailDomain.reserved)),
+      findsOneWidget,
+    );
+
+    await _tapVisible(tester, find.text('Gerar'));
+    await tester.pumpAndSettle();
+
+    final value = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(
+      value.data,
+      matches(RegExp(r'^[a-z0-9._-]+@example\.(com|net|org)$')),
+    );
+
+    await tester.tap(find.text('Copiar'));
+    await tester.pumpAndSettle();
+    expect(clipboard, [value.data]);
+
+    // Switching the domains regenerates the address on screen.
+    await _tapVisible(tester, find.text('Provedores'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Quantidade de e-mails'),
+      '3',
+    );
+    await tester.pumpAndSettle();
+
+    final rows = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            EmailDomain.providers.domains.any(
+              (domain) => (widget.data ?? '').endsWith('@$domain'),
+            ),
+      ),
+    );
+    expect(rows, findsNWidgets(3));
+  });
+
+  testWidgets('generates phones of a state and rewrites them in another '
+      'format', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await _open(tester, 'Telefone');
+
+    expect(find.text(TestDataNotice.phonesText), findsOneWidget);
+
+    await _tapVisible(tester, find.text('Qualquer estado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AP · Amapá').last);
+    await tester.pumpAndSettle();
+    expect(find.text('DDD 96'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Quantidade de telefones'),
+      '3',
+    );
+    await _tapVisible(tester, find.text('Gerar'));
+    await tester.pumpAndSettle();
+
+    List<String> rows(String pattern) => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Text && RegExp(pattern).hasMatch(widget.data ?? ''),
+          ),
+        ),
+      ))
+        text.data!,
+    ];
+    final national = rows(r'^\(96\) 9[6-9]\d{3}-\d{4}$');
+    expect(national, hasLength(3));
+
+    await _tapVisible(tester, find.text('Nacional'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('E.164').last);
+    await tester.pumpAndSettle();
+
+    // The same numbers, written another way.
+    expect(find.text('Como +5511987654321'), findsOneWidget);
+    expect(rows(r'^\+5596\d{9}$'), [
+      for (final phone in national) '+55${phone.replaceAll(RegExp(r'\D'), '')}',
+    ]);
+
+    await _tapVisible(tester, find.text('Fixo'));
+    await tester.pumpAndSettle();
+
+    expect(rows(r'^\+5596[2-5]\d{7}$'), hasLength(3));
+  });
+
   testWidgets('generates plates and converts them between formats', (
     tester,
   ) async {
@@ -1044,6 +1146,8 @@ void main() {
       'Cron',
       'Timestamp',
       'Nome',
+      'E-mail',
+      'Telefone',
       'Cartão',
       'Placa',
       'Lorem',
@@ -1120,7 +1224,28 @@ void main() {
         matching: find.text(tools.last),
       );
       expect(tester.getRect(last).bottom, lessThan(720));
-    });
+    }, variant: TargetPlatformVariant.desktop());
+
+    testWidgets('keeps the rows of the side panel tall enough to touch', (
+      tester,
+    ) async {
+      // A landscape iPad, where the tools do not fit at that height.
+      _setSurface(const Size(1024, 768));
+      await tester.pumpWidget(const MyApp());
+
+      double top(String tool) => tester
+          .getRect(
+            find.descendant(
+              of: find.byType(NavigationDrawer),
+              matching: find.text(tool),
+            ),
+          )
+          .top;
+      expect(top('CNPJ') - top('CPF'), 44);
+
+      await _openInPanel(tester, tools.last);
+      expect(find.text('Proporção'), findsOneWidget);
+    }, variant: TargetPlatformVariant.mobile());
 
     testWidgets('shows the CPF list beside the options, filling the height', (
       tester,
@@ -1210,6 +1335,20 @@ void main() {
       expect(find.text('Nenhuma expressão ainda'), findsOneWidget);
     });
 
+    testWidgets('lists every other tool under "Mais" without scrolling', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MyApp());
+      await tester.tap(find.text('Mais'));
+      await tester.pumpAndSettle();
+
+      final last = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Vídeo'),
+      );
+      expect(tester.getRect(last).bottom, lessThan(852));
+    });
+
     testWidgets('keeps the bottom bar above the keyboard', (tester) async {
       await tester.pumpWidget(const MyApp());
       await _openOnPhone(tester, 'Validar');
@@ -1266,6 +1405,8 @@ void main() {
         'Cron',
         'Timestamp',
         'Nome',
+        'E-mail',
+        'Telefone',
         'Cartão',
         'Placa',
         'Lorem',
@@ -1439,12 +1580,15 @@ Future<void> _open(WidgetTester tester, String tool) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens [tool] from the side panel of a wide window.
+/// Opens [tool] from the side panel of a wide window. The panel scrolls on
+/// touch platforms, where the rows keep their height in a short window.
 Future<void> _openInPanel(WidgetTester tester, String tool) async {
-  await tester.tap(
+  await _tapVisible(
+    tester,
     find.descendant(
       of: find.byType(NavigationDrawer),
-      matching: find.text(tool),
+      matching: find.text(tool, skipOffstage: false),
+      skipOffstage: false,
     ),
   );
   await tester.pumpAndSettle();

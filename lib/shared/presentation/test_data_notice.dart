@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Notice shown on the list generators (CPF, CNPJ, card numbers, plates,
-/// names) saying what the values are for and what they are not.
+/// names, emails, phones) saying what the values are for and what they are
+/// not.
 ///
 /// It stays on screen, rather than in a one-time dialog, because App Review
 /// rejected the app under guideline 5 (legal) for generating Brazilian
@@ -39,6 +40,20 @@ class TestDataNotice extends StatelessWidget {
       'prenomes e sobrenomes comuns no Brasil, sem consulta a nenhum '
       'cadastro: podem coincidir com o de uma pessoa real, mas não a '
       'identificam. Não os use para se passar por outra pessoa.';
+
+  /// The notice of the email page.
+  static const emailsText =
+      'Só para testar software. Os endereços são sorteados a partir de nomes '
+      'comuns, sem consulta a nenhum cadastro. Os de teste não são de '
+      'ninguém; os de provedores podem coincidir com o de uma pessoa real: '
+      'não envie mensagens para eles nem os use para se passar por alguém.';
+
+  /// The notice of the phone page.
+  static const phonesText =
+      'Só para testar software. Os números são sorteados no plano de '
+      'numeração da Anatel, que não reserva uma faixa fictícia: podem '
+      'coincidir com o de uma linha real. Não ligue nem envie SMS ou '
+      'WhatsApp para eles, e desative os envios no ambiente de teste.';
 
   final String text;
 

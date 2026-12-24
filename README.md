@@ -5,7 +5,7 @@ validates **CPF** and **CNPJ** numbers — including the new **alphanumeric
 CNPJ** — one at a time or in lists exported as CSV, JSON or TXT. It also
 generates **UUID v4**s, explains **cron** expressions in Portuguese, converts
 **Unix timestamps** to dates and back, and has **name**,
-**Lorem Ipsum**, **password**, **QR Code** and **image** generators. Everything runs
+**email**, **phone**, **Lorem Ipsum**, **password**, **QR Code** and **image** generators. Everything runs
 offline, with one-click copy to the clipboard.
 
 The app is called "Fake Generator" again: it was briefly renamed "Massa de Teste"
@@ -18,7 +18,7 @@ Supported targets: **Windows, macOS, Linux, Android, and iOS**.
 
 The tools are grouped as **CPF e CNPJ** (CPF, CNPJ, Validar),
 **Desenvolvimento** (UUID v4, Cron, Timestamp) and **Outras ferramentas** (Nome,
-Cartão, Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
+E-mail, Telefone, Cartão, Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
 
 - **CPF** — valid Cadastro de Pessoa Física numbers (`Random.secure()`),
   formatted `XXX.XXX.XXX-XX` or as 11 bare digits (**Com pontuação**). Generate
@@ -100,6 +100,28 @@ Cartão, Placa, Lorem, Senha, QR Code, Imagem, Vídeo).
   on the CPF page (the CSV column is `nome`, the file
   `nomes-masculinos`/`nomes-femininos`); tap a row to copy one name. The
   names are drawn, not looked up: one may belong to a real person.
+- **E-mail** — email addresses made from the same names as **Nome**, without
+  accents, spaces or particles, arranged the way people write theirs
+  (`joao.silva`, `silva.joao`, `jsilva`), four in ten with a number at the end
+  (a year of birth, or 1 to 99). Pick the domains: **De teste** (the default),
+  the `example.com`, `example.net` and `example.org` that RFC 2606 reserves,
+  where a message sent by mistake reaches no one; or **Provedores** (Gmail,
+  Hotmail, Outlook, Yahoo, iCloud, UOL, BOL, Terra), where the address may be
+  someone's. The part before the `@` has 6 to 30 characters, Gmail's limits;
+  `_` and `-` only show up at the reserved domains, since Gmail rejects them.
+  Changing the domains or the amount regenerates the addresses on screen.
+  Amount (1 to 1000, all distinct), copy and export work as on the CPF page
+  (the CSV column is `email`, the file `emails-teste`/`emails-provedores`).
+- **Telefone** — Brazilian phone numbers, **Celular** (nine digits: a 9, then
+  6 to 9) or **Fixo** (eight digits, starting with 2 to 5), with an area code
+  (DDD) in use: any of the 67, or one of the picked **Estado**'s (61 counts as
+  the Distrito Federal's, though it also serves nearby towns of Goiás).
+  **Formato** writes them as `(11) 98765-4321`, `+55 11 98765-4321`,
+  `+5511987654321` (E.164, what SMS and WhatsApp APIs take) or `11987654321`,
+  without drawing new ones. Amount (1 to 1000, all distinct), copy and export
+  work as on the CPF page (the CSV column is `telefone`, the file
+  `telefones-<tipo>[-<uf>]`). Brazil reserves no range for fictitious numbers,
+  so one may be a real line: do not call or message them.
 - **Lorem Ipsum** — placeholder text in the spirit of [lipsum.com](https://lipsum.com/).
   Pick the unit (**parágrafos**, **palavras**, **letras** or **listas**), the
   amount, and whether the text opens with the classic
@@ -249,7 +271,7 @@ window sizes):
 
 | | Expanded (≥ 840: desktop, large tablet) | Medium (600–840) | Compact (< 600: phone) |
 | --- | --- | --- | --- |
-| Navigation | side panel listing every tool under its section title (`NavigationDrawer`, rows 40 to 56 pixels tall, picked from the window's height so all of them fit without scrolling: 41 at 1280×720, 44 on a landscape iPad) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
+| Navigation | side panel listing every tool under its section title (`NavigationDrawer`, rows up to 56 pixels tall, picked from the window's height so all of them fit without scrolling: 35 at 1280×720; on touch platforms never under 44, so a landscape iPad scrolls) | scrollable `NavigationRail` | `NavigationBar` with CPF, CNPJ, Validar and **Mais**, which opens the other tools, by section, in a bottom sheet |
 | Page padding | 32 (24 in two panes) | 32 | 16 |
 | Actions | the buttons share one row | the buttons share one row | **Gerar** (or **Colar**) takes a full-width row of its own, with the other buttons below it |
 | Generated value | `headlineSmall` | `headlineSmall` | `titleMedium`, scaled down to fit a 36-character UUID |
@@ -307,13 +329,13 @@ lib/
 │   │   └── list_export_repository.dart # Saves a list via file_picker's "save as" + ExportStatus
 │   └── presentation/
 │       ├── generator_view.dart    # One-value generator UI (UUID)
-│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ, Nome, Cartão, Placa): options, list, actions
+│       ├── list_generator_view.dart # List generator UI (CPF, CNPJ, Nome, E-mail, Telefone, Cartão, Placa): options, list, actions
 │       ├── generator_actions.dart # Gerar/Copiar/Limpar bar (Copiar replaceable, extra action), stacked when compact
 │       ├── value_list_card.dart   # Empty state, one value in large type, or a numbered list
 │       ├── export_button.dart     # "Exportar" menu (CSV/JSON/TXT) + saved/failed snack bar
-│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Nome, Cartão, Placa, Lorem)
+│       ├── count_field.dart       # Amount field with -/+ steppers (CPF, CNPJ, Nome, E-mail, Telefone, Cartão, Placa, Lorem)
 │       ├── feature_header.dart    # Icon, title and description atop a page
-│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ, name, card and plate pages (guideline 5)
+│       ├── test_data_notice.dart  # "Só para testar software" notice on the CPF/CNPJ, name, email, phone, card and plate pages (guideline 5)
 │       ├── responsive.dart        # Compact/expanded breakpoints + page padding helpers
 │       ├── two_pane_layout.dart   # Landscape layout: options + actions left, result right (page ≥ 880 px)
 │       ├── alert_footer.dart      # Strip at the foot of every page where its snack bars show
@@ -378,6 +400,32 @@ lib/
 │   └── presentation/
 │       ├── name_page.dart         # Bloc wiring + export snack bar
 │       └── name_options.dart      # Gender (+ how many combinations), amount
+├── email/
+│   ├── bloc/                      # EmailBloc, EmailEvent, EmailState
+│   │   ├── email_bloc.dart
+│   │   ├── email_event.dart
+│   │   └── email_state.dart
+│   ├── data/
+│   │   ├── email_domain.dart      # De teste (RFC 2606) / Provedores: domains and separators
+│   │   ├── email_model.dart       # Local part + domain
+│   │   └── email_repository.dart  # generate()/generateMany() from NameRepository's names, plain()
+│   └── presentation/
+│       ├── email_page.dart        # Bloc wiring + export snack bar
+│       └── email_options.dart     # Domains, amount
+├── phone/
+│   ├── bloc/                      # PhoneBloc, PhoneEvent, PhoneState
+│   │   ├── phone_bloc.dart
+│   │   ├── phone_event.dart
+│   │   └── phone_state.dart
+│   ├── data/
+│   │   ├── area_codes.dart        # The 67 DDDs by state
+│   │   ├── phone_kind.dart        # Celular / Fixo
+│   │   ├── phone_format.dart      # Nacional, Internacional, E.164, Só dígitos
+│   │   ├── phone_model.dart       # Area code + subscriber's number, written in each format
+│   │   └── phone_repository.dart  # generate()/generateMany() by kind and state
+│   └── presentation/
+│       ├── phone_page.dart        # Bloc wiring + export snack bar
+│       └── phone_options.dart     # Kind, amount, state, format
 ├── license_plate/
 │   ├── bloc/                      # LicensePlateBloc, LicensePlateEvent, LicensePlateState
 │   │   ├── license_plate_bloc.dart
@@ -552,6 +600,8 @@ test/
 ├── cnpj/                          # CnpjRepository (numeric + alphanumeric) + CnpjBloc (incl. export) tests
 ├── credit_card/                   # CreditCardRepository (Luhn, prefixes, lengths per brand) + CreditCardBloc (incl. export) tests
 ├── name/                          # Name lists (size, no repeats, particles), NameRepository + NameBloc (incl. export) tests
+├── email/                         # EmailRepository (accents, separators, lengths, domains) + EmailBloc (incl. export) tests
+├── phone/                         # DDD table, PhoneModel formats, PhoneRepository + PhoneBloc (incl. export) tests
 ├── license_plate/                 # Series table (contiguous, every state), conversion, LicensePlateRepository + LicensePlateBloc (incl. export) tests
 ├── validator/                     # ValidatorRepository (every verdict, CSV/JSON input) + ValidatorBloc tests
 ├── lorem/                         # LoremRepository (unit/amount rules) + LoremBloc tests

@@ -9,6 +9,8 @@ import 'credit_card/bloc/credit_card_bloc.dart';
 import 'credit_card/data/credit_card_repository.dart';
 import 'cron/bloc/cron_bloc.dart';
 import 'cron/data/cron_repository.dart';
+import 'email/bloc/email_bloc.dart';
+import 'email/data/email_repository.dart';
 import 'home/presentation/home_page.dart';
 import 'image_generator/bloc/image_generator_bloc.dart';
 import 'image_generator/data/image_download_repository.dart';
@@ -22,6 +24,8 @@ import 'name/data/name_repository.dart';
 import 'password/bloc/password_bloc.dart';
 import 'password/data/password_history_repository.dart';
 import 'password/data/password_repository.dart';
+import 'phone/bloc/phone_bloc.dart';
+import 'phone/data/phone_repository.dart';
 import 'qr_code/bloc/qr_code_bloc.dart';
 import 'qr_code/data/qr_code_download_repository.dart';
 import 'qr_code/data/qr_code_repository.dart';
@@ -52,6 +56,8 @@ class MyApp extends StatelessWidget {
         RepositoryProvider(create: (_) => CnpjRepository()),
         RepositoryProvider(create: (_) => CreditCardRepository()),
         RepositoryProvider(create: (_) => NameRepository()),
+        RepositoryProvider(create: (_) => EmailRepository()),
+        RepositoryProvider(create: (_) => PhoneRepository()),
         RepositoryProvider(create: (_) => LicensePlateRepository()),
         RepositoryProvider(create: (_) => LoremRepository()),
         RepositoryProvider(create: (_) => PasswordRepository()),
@@ -97,6 +103,18 @@ class MyApp extends StatelessWidget {
           BlocProvider(
             create: (context) => NameBloc(
               context.read<NameRepository>(),
+              context.read<ListExportRepository>(),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => EmailBloc(
+              context.read<EmailRepository>(),
+              context.read<ListExportRepository>(),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => PhoneBloc(
+              context.read<PhoneRepository>(),
               context.read<ListExportRepository>(),
             ),
           ),
