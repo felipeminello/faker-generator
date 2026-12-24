@@ -1,7 +1,7 @@
 // Widget tests for the generator app shell and the feature pages.
 
 import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_generator/cpf/presentation/cpf_page.dart';
@@ -1112,9 +1112,8 @@ void main() {
       _setSurface(size);
       await tester.pumpWidget(const MyApp());
 
-      ScaffoldMessenger.of(
-        tester.element(find.byType(CpfPage)),
-      ).showSnackBar(const SnackBar(content: Text('Salvo')));
+      ScaffoldMessenger.of(tester.element(find.byType(CpfPage)))
+          .showSnackBar(const SnackBar(content: Text('Salvo')));
       await tester.pumpAndSettle();
 
       final alert = tester.getRect(
@@ -1643,7 +1642,9 @@ class _FakeFilePicker extends FilePickerPlatform {
     required String mimeType,
     String? dialogTitle,
     String? initialDirectory,
+    List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileSaving,
+    DarwinOptions darwinOptions = const DarwinOptions(),
     WindowsOptions windowsOptions = const WindowsOptions(),
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),

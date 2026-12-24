@@ -299,8 +299,6 @@ CLAUDE.md                          # Design decisions of each tool, also read by
 
 linux/packaging/                   # .desktop entry + hicolor icon theme (see its README)
 
-VALIDACAO_130.md                   # Checklist for the 1.3.0 demo video App Review asked for (guideline 2.1)
-
 test/
 ├── widget_test.dart               # App shell (panel, rail, bottom bar + Mais), every page, export, phone-sized layout
 ├── shared/                        # Export formats, ListExportRepository, PNG and JPEG encoders; fake_save_dialog.dart + png_decoder.dart helpers
@@ -327,6 +325,7 @@ android/  ios/  linux/  macos/  windows/    # platform runners
 ## Dependencies
 
 - `flutter_bloc` — state management (BLoC).
+- `material_ui` — Material widgets, which left the Flutter SDK in 3.50.
 - `cupertino_icons` — icons.
 - `shared_preferences` — keeps the recent passwords across restarts.
 - `qr` — QR Code encoding (pure Dart).

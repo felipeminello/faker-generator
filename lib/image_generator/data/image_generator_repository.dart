@@ -42,9 +42,8 @@ class ImageGeneratorRepository {
   static Uint8List renderPng(GeneratedImageModel image) => encodePng(
     width: image.width,
     height: image.height,
-    pixels: PsychedelicRecipe.fromSeed(
-      image.seed,
-    ).renderRgb(image.width, image.height),
+    pixels: PsychedelicRecipe.fromSeed(image.seed)
+        .renderRgb(image.width, image.height),
     color: PngColor.rgb,
   );
 }

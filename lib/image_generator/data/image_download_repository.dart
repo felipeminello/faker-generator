@@ -54,6 +54,5 @@ class ImageDownloadRepository {
     bytes: bytes,
     mimeType: mimeType,
     initialDirectory: initialDirectory,
-    type: FileType.image,
   );
 }

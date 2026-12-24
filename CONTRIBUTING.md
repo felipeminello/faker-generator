@@ -18,8 +18,8 @@ Use valores gerados pelo próprio app.
 
 ## Ambiente
 
-Você precisa do Flutter no canal stable, com Dart 3.12.1 ou mais novo. A versão
-exata usada no CI está em `FLUTTER_VERSION`, em
+Você precisa do Flutter 3.50 ou mais novo, no canal stable. A versão exata usada
+no CI está em `FLUTTER_VERSION`, em
 [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ```bash

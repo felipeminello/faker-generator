@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Width of the page (the area beside the navigation) from which a tool is
 /// laid out in two panes, side by side, instead of one centered column.

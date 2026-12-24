@@ -18,7 +18,7 @@ import 'package:fake_generator/home/presentation/home_page.dart';
 import 'package:fake_generator/main.dart';
 import 'package:fake_generator/qr_code/bloc/qr_code_bloc.dart';
 import 'package:fake_generator/validator/bloc/validator_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,9 +103,8 @@ void main() {
 /// Uma lista JSON como a que se cola de uma fixture: CNPJs alfanuméricos
 /// válidos, um numérico e, em segundo, um com o dígito verificador errado.
 String _pastedJson() {
-  final cnpjs = CnpjRepository(
-    random: Random(2026),
-  ).generateMany(3, kind: CnpjKind.alphanumeric, headOffice: false);
+  final cnpjs = CnpjRepository(random: Random(2026))
+      .generateMany(3, kind: CnpjKind.alphanumeric, headOffice: false);
   final typo = cnpjs[1].formatted;
   final wrongDigit = (int.parse(typo[typo.length - 1]) + 1) % 10;
   return const JsonEncoder.withIndent('  ').convert([

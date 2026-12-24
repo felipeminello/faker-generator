@@ -133,9 +133,8 @@ void main() {
 
     test('stamps the password with the time it was generated', () {
       final now = DateTime(2026, 9, 27, 14, 5);
-      final password = PasswordRepository(
-        clock: () => now,
-      ).generate(const PasswordOptions());
+      final password = PasswordRepository(clock: () => now)
+          .generate(const PasswordOptions());
 
       expect(password.createdAt, now);
     });

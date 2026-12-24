@@ -51,7 +51,7 @@ Android e iOS não têm build publicado: rode a partir do código.
 ## Rodando a partir do código
 
 Você precisa do [Flutter](https://docs.flutter.dev/get-started/install) (canal
-stable, Dart 3.12.1 ou mais novo) e das ferramentas da plataforma de destino (o
+stable, 3.50 ou mais novo) e das ferramentas da plataforma de destino (o
 `flutter doctor` diz o que falta).
 
 ```bash

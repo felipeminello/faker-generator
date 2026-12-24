@@ -38,6 +38,5 @@ class VideoDownloadRepository {
     bytes: bytes,
     mimeType: mimeType,
     initialDirectory: initialDirectory,
-    type: FileType.video,
   );
 }

@@ -101,12 +101,10 @@ void main() {
     });
 
     test('is deterministic with a seeded Random', () {
-      final a = LoremRepository(
-        random: Random(7),
-      ).generate(unit: LoremUnit.paragraphs, count: 3);
-      final b = LoremRepository(
-        random: Random(7),
-      ).generate(unit: LoremUnit.paragraphs, count: 3);
+      final a = LoremRepository(random: Random(7))
+          .generate(unit: LoremUnit.paragraphs, count: 3);
+      final b = LoremRepository(random: Random(7))
+          .generate(unit: LoremUnit.paragraphs, count: 3);
 
       expect(a, b);
     });

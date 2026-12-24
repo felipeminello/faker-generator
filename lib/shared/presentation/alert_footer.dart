@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keeps a strip at the foot of [child] (a tool's page) where its alerts
 /// (snack bars) show, so they never cover the page's buttons and fields and

@@ -96,9 +96,8 @@ void main() {
     }
 
     test('generateMany returns the amount asked for, all distinct', () {
-      final emails = EmailRepository(
-        random: Random(3),
-      ).generateMany(EmailRepository.maxCount, EmailDomain.reserved);
+      final emails = EmailRepository(random: Random(3))
+          .generateMany(EmailRepository.maxCount, EmailDomain.reserved);
 
       expect(emails, hasLength(EmailRepository.maxCount));
       expect(

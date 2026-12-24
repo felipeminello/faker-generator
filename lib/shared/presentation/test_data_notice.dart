@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Notice shown on the list generators (CPF, CNPJ, card numbers, plates,
 /// names, emails, phones) saying what the values are for and what they are

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Icon, title and one-paragraph description at the top of a feature page.
 class FeatureHeader extends StatelessWidget {

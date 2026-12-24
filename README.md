@@ -57,7 +57,7 @@ Android and iOS have no published build: run them from source.
 ## Run from source
 
 You need the [Flutter SDK](https://docs.flutter.dev/get-started/install)
-(stable channel, Dart 3.12.1 or later) and the toolchain of the platform you
+(stable channel, 3.50 or later) and the toolchain of the platform you
 are targeting (`flutter doctor` tells what is missing).
 
 ```bash

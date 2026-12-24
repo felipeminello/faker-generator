@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Width below which the layout switches to its phone-friendly variant:
 /// bottom navigation instead of a side rail, tighter padding and stacked
