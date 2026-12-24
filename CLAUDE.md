@@ -8,7 +8,7 @@ This is a Flutter project in early development. The app is called **Fake Generat
 
 **Windows, macOS, Linux, Android, and iOS** runner directories are configured (see `.metadata`); there is no `web/`. Add it with `flutter create --platforms=web .` before targeting it. Development happens on Windows, so `flutter run` defaults to `-d windows`.
 
-The display name lives in a different file on every platform — see the "Where the app name lives" table in [README.md](README.md) and change all of them together.
+The display name lives in a different file on every platform — see the "Where the app name lives" table in [docs/branding.md](docs/branding.md) and change all of them together.
 
 ## App icon
 
@@ -19,7 +19,7 @@ python tool/generate_icon.py     # redraw the sources
 dart run flutter_launcher_icons  # propagate to android/, ios/, macos/
 ```
 
-Do not hand-edit the generated icons under `android/`, `ios/`, `macos/`, `windows/runner/resources/`, or `linux/packaging/icons/` — they are overwritten. Windows and Linux are handled by the script rather than by `flutter_launcher_icons`; README.md explains why.
+Do not hand-edit the generated icons under `android/`, `ios/`, `macos/`, `windows/runner/resources/`, or `linux/packaging/icons/` — they are overwritten. Windows and Linux are handled by the script rather than by `flutter_launcher_icons`; docs/branding.md explains why.
 
 ## Architecture standard
 
@@ -63,11 +63,12 @@ python3 tool/store_media/capture.py <udid> iphone  # App Store screenshots (also
 python3 tool/store_media/creative.py               # App Store header and search result images (after capture.py iphone)
 ```
 
-Releases: pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml), which builds macOS (notarized), Windows, and Linux, uploads the zips to Cloudflare R2 (`releases/v<version>/`, `releases/latest/`, `releases/latest.json`; the repo is private, so R2 is where public downloads come from) and attaches them to a GitHub Release. The macOS Release config signs with Apple Development (for `tool/applestore_publish.sh`), so CI builds with an `XCODE_XCCONFIG_FILE` ad-hoc override before `notarize.sh` re-signs — keep that step if the signing settings change. See "Releases" in README.md for the required secrets.
+Releases: pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml), which builds macOS (notarized), Windows, and Linux, uploads the zips to Cloudflare R2 (`releases/v<version>/`, `releases/latest/`, `releases/latest.json`; the landing page and the README link to R2, not to the release assets) and attaches them to a GitHub Release. The macOS Release config signs with Apple Development (for `tool/applestore_publish.sh`), so CI builds with an `XCODE_XCCONFIG_FILE` ad-hoc override before `notarize.sh` re-signs — keep that step if the signing settings change. See [docs/releasing.md](docs/releasing.md) for the required secrets.
 
 ## Notes
 
-- **Whenever new files are created, update [README.md](README.md) with the current project structure** so it always reflects the files and directories that exist in the repo.
+- The project is **open source** (MIT). Everything committed is public: no credentials, no real people's data, no internal notes. Pull requests run [.github/workflows/ci.yml](.github/workflows/ci.yml) (format, analyze, test) on a UTC Linux runner, so tests must not depend on the machine's time zone.
+- **Whenever new files are created, update [docs/architecture.md](docs/architecture.md) with the current project structure** so it always reflects the files and directories that exist in the repo. A new or changed tool also goes in [docs/features.md](docs/features.md); [README.md](README.md) and [README.pt-BR.md](README.pt-BR.md) are short overviews, kept in sync with each other.
 - Dart SDK constraint is `^3.12.1` (`pubspec.yaml`), so null-aware collection elements (`[?value]`) are fine. Flutter channel is `stable`.
 - Non-SDK dependencies: `flutter_bloc` (state management), `cupertino_icons`, `shared_preferences` (password history), `qr` (QR Code encoding), `file_picker` (QR Code PNG download, CPF/CNPJ list export); dev-only: `bloc_test`, `file_picker_platform_interface`, `flutter_launcher_icons`, `shared_preferences_platform_interface`. Add new packages via `flutter pub add <name>` so `pubspec.yaml` and `pubspec.lock` stay in sync.
 - Widget tests that open the password page need `SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty()` (see `test/widget_test.dart`): the plugin is not registered under `flutter test`. Likewise, copying hangs in tests unless the `SystemChannels.platform` clipboard call is mocked, and the QR Code download and the list export need a fake `FilePickerPlatform.instance` (`_FakeFilePicker` there, which answers `/tmp/<suggested name>`).

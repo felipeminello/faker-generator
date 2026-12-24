@@ -1,0 +1,22 @@
+# Atualizações mensais, agrupadas em um pull request por ecossistema. As actions
+# são fixadas por SHA; o Dependabot atualiza o SHA e o comentário com a versão.
+version: 2
+updates:
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      pub:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore

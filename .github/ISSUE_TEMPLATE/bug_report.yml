@@ -1,0 +1,70 @@
+name: Relatar um bug
+description: Algo não funciona como deveria (bug report)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar! Português ou inglês, como preferir.
+        Não inclua dados de pessoas ou empresas reais: use valores gerados pelo app.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu?
+      description: E o que você esperava que acontecesse. Imagens ajudam.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abrir a ferramenta CNPJ
+        2. Escolher "Alfanumérico" e quantidade 10
+        3. Tocar em Exportar → CSV
+    validations:
+      required: true
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Ferramenta
+      options:
+        - CPF
+        - CNPJ
+        - Validar
+        - UUID v4
+        - Cron
+        - Timestamp
+        - Nome
+        - E-mail
+        - Telefone
+        - Senha
+        - Cartão
+        - Placa
+        - Lorem
+        - QR Code
+        - Imagem
+        - Vídeo
+        - Outra parte do app
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Plataforma
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Android
+        - iOS
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do app e do sistema
+      placeholder: Fake Generator 1.10.0, Windows 11
+    validations:
+      required: true

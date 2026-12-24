@@ -179,7 +179,8 @@ void main() {
 
     expect(find.text('Timestamp Unix em segundos'), findsOneWidget);
     expect(find.text('1700000000000'), findsOneWidget);
-    expect(find.text('14/11/2023 22:13:20'), findsOneWidget);
+    // On a machine set to UTC (the CI runners) the local time row reads the same.
+    expect(find.text('14/11/2023 22:13:20'), findsAtLeast(1));
     expect(find.text('2023-11-14T22:13:20.000Z'), findsOneWidget);
     expect(find.text('Experimente'), findsNothing);
 

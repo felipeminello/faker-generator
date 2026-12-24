@@ -45,3 +45,12 @@ app.*.map.json
 /android/app/release
 
 /assets/store_media
+
+# Local settings of coding assistants
+.claude/settings.local.json
+
+# Signing keys and store credentials (never commit them)
+*.p8
+*.p12
+*.jks
+*.keystore

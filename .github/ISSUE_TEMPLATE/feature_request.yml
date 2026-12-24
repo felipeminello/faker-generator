@@ -1,0 +1,29 @@
+name: Sugerir uma melhoria
+description: Uma ferramenta nova ou uma opção que falta (feature request)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Que problema isso resolve?
+      description: Conte a situação em que você sentiu falta disso.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Como você imagina que funcione?
+      description: Opções, formatos e exemplos de entrada e saída.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Referências
+      description: Norma, algoritmo oficial ou ferramenta parecida, se houver.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribuição
+      options:
+        - label: Quero implementar esta melhoria
