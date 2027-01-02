@@ -21,7 +21,7 @@ class PasswordBloc extends Bloc<PasswordEvent, PasswordState> {
     on<PasswordLengthChanged>(_onLengthChanged);
     on<PasswordCharsetToggled>(_onCharsetToggled);
     on<PasswordSymbolToggled>(_onSymbolToggled);
-    on<PasswordSymbolsReset>(_onSymbolsReset);
+    on<PasswordSymbolsCleared>(_onSymbolsCleared);
     on<PasswordRequested>(_onRequested);
     on<PasswordCopied>(_onCopied);
     on<PasswordCleared>(_onCleared);
@@ -87,14 +87,12 @@ class PasswordBloc extends Bloc<PasswordEvent, PasswordState> {
     );
   }
 
-  Future<void> _onSymbolsReset(
-    PasswordSymbolsReset event,
+  Future<void> _onSymbolsCleared(
+    PasswordSymbolsCleared event,
     Emitter<PasswordState> emit,
-  ) {
-    return _applyOptions(
-      state.options.copyWith(symbols: PasswordOptions.defaultSymbols),
-      emit,
-    );
+  ) async {
+    if (!state.options.canClearSymbols) return;
+    await _applyOptions(state.options.copyWith(symbols: ''), emit);
   }
 
   Future<void> _onRequested(

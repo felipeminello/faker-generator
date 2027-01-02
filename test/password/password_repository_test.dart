@@ -65,6 +65,17 @@ void main() {
       expect(password.value, matches(RegExp(r'^[a-z#_]+$')));
     });
 
+    test(
+      'uses only letters and digits until special characters are chosen',
+      () {
+        final password = PasswordRepository().generate(
+          const PasswordOptions(length: 64),
+        );
+
+        expect(password.value, matches(RegExp(r'^[A-Za-z0-9]{64}$')));
+      },
+    );
+
     test('includes at least one character of every enabled class', () {
       final repo = PasswordRepository(random: Random(1));
 
@@ -72,7 +83,12 @@ void main() {
       // missing class would show up quickly.
       for (var i = 0; i < 500; i++) {
         final value = repo
-            .generate(const PasswordOptions(length: PasswordOptions.minLength))
+            .generate(
+              const PasswordOptions(
+                length: PasswordOptions.minLength,
+                symbols: '#_',
+              ),
+            )
             .value;
         expect(value, contains(RegExp('[A-Z]')), reason: value);
         expect(value, contains(RegExp('[a-z]')), reason: value);

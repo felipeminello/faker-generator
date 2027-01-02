@@ -9,7 +9,7 @@ class PasswordOptions {
   const PasswordOptions({
     this.length = defaultLength,
     this.charsets = const {...PasswordCharset.values},
-    this.symbols = defaultSymbols,
+    this.symbols = '',
   });
 
   /// Shortest length accepted: one character of each class still fits.
@@ -19,9 +19,6 @@ class PasswordOptions {
 
   static const defaultLength = 16;
 
-  /// Special characters selected until the user picks others.
-  static const defaultSymbols = '`!@#\$%^&*()_+-={}|;:\',.<>/?~';
-
   /// How many characters the password has.
   final int length;
 
@@ -30,6 +27,9 @@ class PasswordOptions {
 
   /// The special characters allowed, in [PasswordCharset.symbols] catalog
   /// order. Only used when [charsets] includes [PasswordCharset.symbols].
+  ///
+  /// None until the user picks them: meanwhile the class is enabled but adds
+  /// nothing to the password.
   final String symbols;
 
   bool includes(PasswordCharset charset) => charsets.contains(charset);
@@ -37,7 +37,8 @@ class PasswordOptions {
   /// Clamps [length] into `[minLength, maxLength]`.
   static int clampLength(int length) => length.clamp(minLength, maxLength);
 
-  /// The characters of each enabled class, one string per class.
+  /// The characters of each enabled class, one string per class. Special
+  /// characters are missing while none is selected.
   List<String> get pools => [
     for (final charset in PasswordCharset.values)
       if (includes(charset))
@@ -47,12 +48,16 @@ class PasswordOptions {
   /// Whether [charset] can be switched off without leaving nothing to draw
   /// from.
   bool canDisable(PasswordCharset charset) =>
-      !includes(charset) || charsets.length > 1;
+      !includes(charset) || withCharset(charset, false).pools.isNotEmpty;
 
-  /// Whether [symbol] can be deselected: the last one cannot, turn the whole
-  /// class off instead.
+  /// Whether [symbol] can be deselected: the last one cannot when the
+  /// password is made of special characters only.
   bool canDeselect(String symbol) =>
-      !symbols.contains(symbol) || symbols.length > 1;
+      !symbols.contains(symbol) || withSymbol(symbol, false).pools.isNotEmpty;
+
+  /// Whether every special character can be deselected at once.
+  bool get canClearSymbols =>
+      symbols.isNotEmpty && copyWith(symbols: '').pools.isNotEmpty;
 
   /// These options with [charset] switched on or off.
   PasswordOptions withCharset(PasswordCharset charset, bool enabled) =>

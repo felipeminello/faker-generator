@@ -113,7 +113,7 @@ void main() {
     expect(find.text('Gerar nova'), findsOneWidget);
   });
 
-  testWidgets('leaves out special characters once they are unchecked', (
+  testWidgets('uses only the special characters the user picks', (
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
@@ -121,14 +121,30 @@ void main() {
     await tester.tap(find.text('Gerar'));
     await tester.pumpAndSettle();
 
-    final symbols = find.text('Caracteres especiais');
-    await tester.ensureVisible(symbols);
-    await tester.tap(symbols);
+    expect(_shownPassword(tester), matches(RegExp(r'^[A-Za-z0-9]{16}$')));
+    final symbols = find.widgetWithText(
+      CheckboxListTile,
+      'Caracteres especiais',
+    );
+    expect(tester.widget<CheckboxListTile>(symbols).value, isTrue);
+    final chips = tester.widgetList<FilterChip>(find.byType(FilterChip));
+    expect(chips, hasLength(32));
+    expect(chips.where((chip) => chip.selected), isEmpty);
+    expect(find.textContaining('Nenhum selecionado'), findsOneWidget);
+
+    await _tapVisible(tester, find.widgetWithText(FilterChip, '#'));
     await tester.pumpAndSettle();
 
     // The password on screen is regenerated with the new options.
+    expect(_shownPassword(tester), matches(RegExp(r'^[A-Za-z0-9#]{16}$')));
+    expect(_shownPassword(tester), contains('#'));
+    expect(find.text('1 de 32 selecionados'), findsOneWidget);
+
+    await _tapVisible(tester, find.text('Limpar seleção'));
+    await tester.pumpAndSettle();
+
     expect(_shownPassword(tester), matches(RegExp(r'^[A-Za-z0-9]{16}$')));
-    expect(find.text('Restaurar padrão'), findsNothing);
+    expect(find.textContaining('Nenhum selecionado'), findsOneWidget);
   });
 
   testWidgets('lists the generated passwords under Recentes', (tester) async {

@@ -14,9 +14,8 @@ enum PasswordCharset {
   ),
   digits(label: 'Números (0-9)', chars: '0123456789'),
 
-  /// Every printable ASCII punctuation character. The default selection
-  /// (`PasswordOptions.defaultSymbols`) leaves out `[ ] " \`, which many sites
-  /// reject; they stay available to be picked by hand.
+  /// Every printable ASCII punctuation character. None is selected by default:
+  /// the user picks the ones the password should have.
   symbols(
     label: 'Caracteres especiais',
     chars: '`!@#\$%^&*()_+-={}|;:\',.<>/?~[]"\\',

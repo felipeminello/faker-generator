@@ -21,7 +21,7 @@ class PasswordView extends StatelessWidget {
     required this.onLengthChanged,
     required this.onCharsetToggled,
     required this.onSymbolToggled,
-    required this.onSymbolsReset,
+    required this.onSymbolsCleared,
     required this.onGenerate,
     required this.onCopied,
     required this.onClear,
@@ -36,7 +36,7 @@ class PasswordView extends StatelessWidget {
   final ValueChanged<int> onLengthChanged;
   final void Function(PasswordCharset charset, bool enabled) onCharsetToggled;
   final void Function(String symbol, bool selected) onSymbolToggled;
-  final VoidCallback onSymbolsReset;
+  final VoidCallback onSymbolsCleared;
   final VoidCallback onGenerate;
   final VoidCallback onCopied;
   final VoidCallback onClear;
@@ -71,7 +71,7 @@ class PasswordView extends StatelessWidget {
       onLengthChanged: onLengthChanged,
       onCharsetToggled: onCharsetToggled,
       onSymbolToggled: onSymbolToggled,
-      onSymbolsReset: onSymbolsReset,
+      onSymbolsCleared: onSymbolsCleared,
     );
     final actions = GeneratorActions(
       value: value,
@@ -196,14 +196,14 @@ class _Options extends StatelessWidget {
     required this.onLengthChanged,
     required this.onCharsetToggled,
     required this.onSymbolToggled,
-    required this.onSymbolsReset,
+    required this.onSymbolsCleared,
   });
 
   final PasswordOptions options;
   final ValueChanged<int> onLengthChanged;
   final void Function(PasswordCharset charset, bool enabled) onCharsetToggled;
   final void Function(String symbol, bool selected) onSymbolToggled;
-  final VoidCallback onSymbolsReset;
+  final VoidCallback onSymbolsCleared;
 
   @override
   Widget build(BuildContext context) {
@@ -232,8 +232,8 @@ class _Options extends StatelessWidget {
             for (final charset in PasswordCharset.values)
               CheckboxListTile(
                 value: options.includes(charset),
-                // The last class left cannot be switched off: there would be
-                // nothing to build the password from.
+                // The last class with characters to use cannot be switched
+                // off: there would be nothing to build the password from.
                 onChanged: options.canDisable(charset)
                     ? (enabled) => onCharsetToggled(charset, enabled!)
                     : null,
@@ -245,7 +245,7 @@ class _Options extends StatelessWidget {
               _SymbolPicker(
                 options: options,
                 onToggled: onSymbolToggled,
-                onReset: onSymbolsReset,
+                onClear: onSymbolsCleared,
               ),
           ],
         ),
@@ -319,12 +319,12 @@ class _SymbolPicker extends StatelessWidget {
   const _SymbolPicker({
     required this.options,
     required this.onToggled,
-    required this.onReset,
+    required this.onClear,
   });
 
   final PasswordOptions options;
   final void Function(String symbol, bool selected) onToggled;
-  final VoidCallback onReset;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -340,18 +340,18 @@ class _SymbolPicker extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${options.symbols.length} de ${catalog.length} '
-                  'selecionados',
+                  options.symbols.isEmpty
+                      ? 'Nenhum selecionado: escolha os que a senha deve ter'
+                      : '${options.symbols.length} de ${catalog.length} '
+                            'selecionados',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
               TextButton(
-                onPressed: options.symbols == PasswordOptions.defaultSymbols
-                    ? null
-                    : onReset,
-                child: const Text('Restaurar padrão'),
+                onPressed: options.canClearSymbols ? onClear : null,
+                child: const Text('Limpar seleção'),
               ),
             ],
           ),

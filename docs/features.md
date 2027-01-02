@@ -117,12 +117,12 @@ Imagem, Vídeo).
   an option regenerates the text on the spot.
 - **Senha** — random passwords (`Random.secure()`), 4 to 64 characters
   (default 16). Toggle **Letras maiúsculas (A-Z)**, **Letras minúsculas
-  (a-z)**, **Números (0-9)** and **Caracteres especiais**, and pick which
-  special characters to use: all 32 ASCII punctuation characters are offered,
-  and `` `!@#$%^&*()_+-={}|;:',.<>/?~ `` are selected by default (`[ ] " \` are
-  left out, since many sites reject them). Every enabled class contributes at
-  least one character. Changing an option regenerates the password on the
-  spot; **Gerar nova** makes another one.
+  (a-z)**, **Números (0-9)** and **Caracteres especiais**, all on by default,
+  and pick which special characters to use: all 32 ASCII punctuation characters
+  are offered and none starts selected, so passwords have only letters and
+  digits until you choose some (**Limpar seleção** deselects them all). Every
+  enabled class with characters to use contributes at least one. Changing an
+  option regenerates the password on the spot; **Gerar nova** makes another one.
 
   **Recentes** lists the last 10 passwords (tap one to copy it) and can clear
   them. The history survives restarts: it is stored with `shared_preferences`,

@@ -243,39 +243,51 @@ void main() {
       act: (bloc) => bloc
         ..add(const PasswordLengthChanged(16))
         ..add(const PasswordCharsetToggled(PasswordCharset.digits, true))
-        ..add(const PasswordSymbolToggled('#', true))
-        ..add(const PasswordSymbolsReset()),
+        ..add(const PasswordSymbolToggled('#', false))
+        ..add(const PasswordSymbolsCleared()),
       expect: () => const <PasswordState>[],
     );
 
     blocTest<PasswordBloc, PasswordState>(
-      'refuses to switch off the last character class',
+      'refuses to switch off the last class with characters to use',
       build: build,
       act: (bloc) => bloc
         ..add(const PasswordCharsetToggled(PasswordCharset.uppercase, false))
         ..add(const PasswordCharsetToggled(PasswordCharset.lowercase, false))
-        ..add(const PasswordCharsetToggled(PasswordCharset.symbols, false))
         ..add(const PasswordCharsetToggled(PasswordCharset.digits, false)),
       verify: (bloc) =>
-          expect(bloc.state.options.charsets, {PasswordCharset.digits}),
+          // Special characters stay on, but none is selected.
+          expect(bloc.state.options.charsets, {
+            PasswordCharset.digits,
+            PasswordCharset.symbols,
+          }),
     );
 
     blocTest<PasswordBloc, PasswordState>(
-      'refuses to deselect the last special character',
+      'refuses to deselect the last special character when there is nothing '
+      'else to use',
       build: build,
-      seed: () => const PasswordState(options: PasswordOptions(symbols: '#')),
-      act: (bloc) => bloc.add(const PasswordSymbolToggled('#', false)),
+      seed: () => const PasswordState(
+        options: PasswordOptions(
+          charsets: {PasswordCharset.symbols},
+          symbols: '#',
+        ),
+      ),
+      act: (bloc) => bloc
+        ..add(const PasswordSymbolToggled('#', false))
+        ..add(const PasswordSymbolsCleared()),
       expect: () => const <PasswordState>[],
     );
 
     blocTest<PasswordBloc, PasswordState>(
-      'picks special characters and restores the default ones',
+      'picks special characters and deselects them all',
       build: build,
-      seed: () => const PasswordState(options: PasswordOptions(symbols: '#')),
       act: (bloc) => bloc
+        ..add(const PasswordSymbolToggled('#', true))
         ..add(const PasswordSymbolToggled('!', true))
-        ..add(const PasswordSymbolsReset()),
+        ..add(const PasswordSymbolsCleared()),
       expect: () => const [
+        PasswordState(options: PasswordOptions(symbols: '#')),
         PasswordState(options: PasswordOptions(symbols: '!#')),
         PasswordState(),
       ],

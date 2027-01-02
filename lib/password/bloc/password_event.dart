@@ -33,9 +33,9 @@ class PasswordSymbolToggled extends PasswordEvent {
   final bool selected;
 }
 
-/// Restores the default special characters.
-class PasswordSymbolsReset extends PasswordEvent {
-  const PasswordSymbolsReset();
+/// Deselects every special character.
+class PasswordSymbolsCleared extends PasswordEvent {
+  const PasswordSymbolsCleared();
 }
 
 /// Requests a new password using the current options.

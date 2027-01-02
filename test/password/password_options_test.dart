@@ -16,22 +16,18 @@ void main() {
   });
 
   group('PasswordOptions', () {
-    test('defaults to 16 characters with every class enabled', () {
+    test('defaults to 16 characters with every class enabled, and no special '
+        'character selected', () {
       const options = PasswordOptions();
 
       expect(options.length, 16);
       expect(options.charsets, PasswordCharset.values.toSet());
-      expect(options.symbols, PasswordOptions.defaultSymbols);
-    });
-
-    test('selects the requested special characters by default', () {
-      expect(
-        PasswordOptions.defaultSymbols.split('').toSet(),
-        "` ! @ # \$ % ^ & * ( ) _ + - = { } | ; : ' , . < > / ? ~"
-            .split(' ')
-            .toSet(),
-      );
-      expect(PasswordOptions.defaultSymbols, hasLength(28));
+      expect(options.symbols, isEmpty);
+      expect(options.pools, [
+        PasswordCharset.uppercase.chars,
+        PasswordCharset.lowercase.chars,
+        PasswordCharset.digits.chars,
+      ]);
     });
 
     test('only the last enabled class cannot be disabled', () {
@@ -43,12 +39,35 @@ void main() {
       expect(digitsOnly.canDisable(PasswordCharset.uppercase), isTrue);
     });
 
-    test('only the last selected symbol cannot be deselected', () {
-      const one = PasswordOptions(symbols: '#');
+    test('special characters do not count as a class left while none is '
+        'selected', () {
+      const none = PasswordOptions(
+        charsets: {PasswordCharset.digits, PasswordCharset.symbols},
+      );
 
-      expect(one.canDeselect('#'), isFalse);
-      expect(one.canDeselect('!'), isTrue);
-      expect(const PasswordOptions().canDeselect('#'), isTrue);
+      expect(none.canDisable(PasswordCharset.digits), isFalse);
+      expect(none.canDisable(PasswordCharset.symbols), isTrue);
+      expect(
+        none.withSymbol('#', true).canDisable(PasswordCharset.digits),
+        isTrue,
+      );
+    });
+
+    test('the last symbol can be deselected unless there is nothing else', () {
+      const mixed = PasswordOptions(symbols: '#');
+      const symbolsOnly = PasswordOptions(
+        charsets: {PasswordCharset.symbols},
+        symbols: '#',
+      );
+
+      expect(mixed.canDeselect('#'), isTrue);
+      expect(mixed.canClearSymbols, isTrue);
+      expect(symbolsOnly.canDeselect('#'), isFalse);
+      expect(symbolsOnly.canDeselect('!'), isTrue);
+      expect(symbolsOnly.canClearSymbols, isFalse);
+      expect(symbolsOnly.withSymbol('!', true).canDeselect('#'), isTrue);
+      expect(symbolsOnly.withSymbol('!', true).canClearSymbols, isFalse);
+      expect(const PasswordOptions().canClearSymbols, isFalse);
     });
 
     test('keeps the selected symbols in catalog order, without repeats', () {

@@ -23,7 +23,7 @@ class PasswordPage extends StatelessWidget {
               bloc.add(PasswordCharsetToggled(charset, enabled)),
           onSymbolToggled: (symbol, selected) =>
               bloc.add(PasswordSymbolToggled(symbol, selected)),
-          onSymbolsReset: () => bloc.add(const PasswordSymbolsReset()),
+          onSymbolsCleared: () => bloc.add(const PasswordSymbolsCleared()),
           onGenerate: () => bloc.add(const PasswordRequested()),
           onCopied: () => bloc.add(const PasswordCopied()),
           onClear: () => bloc.add(const PasswordCleared()),
